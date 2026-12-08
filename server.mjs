@@ -454,7 +454,11 @@ const vercelServer = app({
 });
 
 export default vercelServer;
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.env.VERCEL !== '1' &&
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) { {
   process.umask(0o077);
   const store = createStore(process.env.TOVENZA_DB || dataFile);
   const port = Number(process.env.PORT || 4173);
