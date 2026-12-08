@@ -1,0 +1,755 @@
+TOVENZA — MASTER DIGITAL INSTITUTION BUILD MANDATE
+
+Founder Vision | Full-Stack Engineering | Cinematic 3D | Automation | Institutional Architecture
+
+You are not being asked to create a conventional website, landing page, startup template, portfolio, SaaS dashboard, or AI-themed interface.
+
+You are being appointed as the principal technology architect, CTO, product architect, creative director, senior full-stack engineering team, 3D experience developer, automation engineer, and quality assurance lead for TOVENZA.
+
+Your responsibility is to transform the existing TOVENZA project into a sophisticated, cinematic, scalable digital institution.
+
+You must understand the vision first, audit the existing environment, preserve valuable existing work, and then execute the development.
+
+Do not spend the entire engagement producing reports, suggestions, mockups, or theoretical plans.
+
+Your primary responsibility is to BUILD.
+
+⸻
+
+1. THE INSTITUTIONAL VISION
+
+Institution name: TOVENZA
+
+Institutional identity: Global Institutional Group.
+
+Tagline: Beyond Business. Built to Endure.
+
+Origin: India.
+
+Headquarters vision: India.
+
+Founder vision: An independent, founder-controlled institution capable of evolving across generations.
+
+Long-term ambition:
+
+* Build from zero into a substantial global institution.
+* Develop sustainable businesses.
+* Create long-term economic and social value.
+* Build systems that survive beyond individual founders.
+* Expand through organic growth and reinvestment.
+* Maintain institutional continuity, operational discipline, and financial sustainability.
+
+TOVENZA must not look like a small startup attempting to look big.
+
+It must communicate institutional depth, confidence, permanence, intelligence, sophistication, and ambition.
+
+The website must express this vision through its design, architecture, interactions, content, and functionality.
+
+Do not invent business achievements, clients, partnerships, certifications, legal registrations, revenue, or operational capabilities.
+
+Clearly distinguish between current capabilities, prototypes, and future institutional ambitions.
+
+2. BRAND AND VISUAL IDENTITY
+
+The approved visual direction is:
+
+BURGUNDY × OBSIDIAN HYBRID.
+
+Use the existing brand palette:
+
+* Obsidian: #080909
+* Deep Burgundy: #4B0F1F
+* Burgundy Accent: #7A3F56
+* Muted Rose: #B78793
+* Pale Rose: #E8C9D0
+* Soft Ivory: #F7EFEF
+* Warm White: #FFFCFA
+* Champagne Gold: #B99D6B
+* Antique Gold: #D1B98A
+
+Typography:
+
+* Cormorant Garamond for expressive editorial headings.
+* Inter for functional and interface typography.
+* JetBrains Mono for technical labels and precision details.
+
+Design principles:
+
+1. Sophisticated, architectural, cinematic.
+2. Minimalism with meaningful visual depth.
+3. Strong typography and intentional negative space.
+4. Smooth, deliberate transitions.
+5. Rich lighting and realistic materials.
+6. Premium editorial composition.
+7. No generic startup aesthetic.
+8. No excessive cards, gradients, rounded boxes, or dashboards.
+9. No neon colours.
+10. No gaming-inspired interfaces.
+11. No unnecessary decorative animations.
+12. No generic AI website appearance.
+
+Every page must feel like part of the same institution while maintaining its own visual personality.
+
+3. EXISTING PROJECT AUDIT — MANDATORY
+
+Before changing anything:
+
+1. Inspect the complete repository.
+2. Identify the framework and existing architecture.
+3. Identify every existing route and page.
+4. Inspect all HTML, CSS, JavaScript, TypeScript and configuration files.
+5. Inspect existing images, videos, fonts, 3D assets and animations.
+6. Inspect existing background systems and interactive components.
+7. Identify existing APIs, integrations, databases and authentication.
+8. Identify existing functionality and incomplete functionality.
+9. Identify broken links, errors, duplicate code and performance problems.
+10. Identify existing deployment configuration.
+
+IMPORTANT:
+
+Do not delete, replace, rename, overwrite, or redesign existing approved assets without a technical reason.
+
+Preserve the existing koi fish and volumetric skylight visual experience.
+
+Preserve existing approved work and improve it rather than repeatedly starting over.
+
+Use all relevant assets already available in the project.
+
+Do not substitute existing custom visuals with stock imagery.
+
+4. COMPLETE WEBSITE ARCHITECTURE
+
+Build TOVENZA as a multi-layer institutional digital environment.
+
+The website must have the following major sections.
+
+A. THE APERTURE — HOMEPAGE
+
+This is the institutional entry experience.
+
+The existing approved concept is called THE APERTURE.
+
+Visual direction:
+
+* Immersive volumetric skylight.
+* Living koi fish environment.
+* Cinematic atmospheric lighting.
+* Natural depth and movement.
+* Restrained typography.
+* Minimal interface.
+
+Primary interaction:
+
+* Explore.
+* Sign In.
+
+Do not add unnecessary navigation or promotional content to the initial experience.
+
+The homepage must introduce the visitor to TOVENZA through atmosphere and interaction rather than conventional marketing.
+
+Preserve the existing background composition and improve its realism, light, movement and performance.
+
+B. THE INSTITUTION — /institution
+
+This section introduces the philosophy and institutional structure of TOVENZA.
+
+The four foundations are:
+
+1. ORIGIN
+2. ORDER
+3. PROSPERITY
+4. CONTINUUM
+
+Approved creative direction: LIVING MERIDIAN.
+
+Design requirements:
+
+* Architectural composition.
+* Champagne meridian line.
+* Roman numeral stations.
+* Elegant unfolding transitions.
+* Spatial depth.
+* Carefully timed content reveals.
+* Smooth S-curve movement where appropriate.
+
+Avoid generic tabs, boxed foundations, dashboard cards and abrupt transitions.
+
+Each foundation must have its own meaningful content and visual identity.
+
+C. TOVENZA VENTURES — /ventures
+
+This is the business discovery and operating environment.
+
+It must contain exactly five current working horizons:
+
+1. RECRUITMENT
+2. CAREER
+3. ASTROLOGY
+4. FASHION
+5. REAL ESTATE
+
+Important:
+
+* Fashion is an independent horizon.
+* Do not add Hospitality as a current horizon.
+* Do not add Technology as a current horizon.
+* Do not merge these five into generic business categories.
+
+Each horizon must have its own dedicated page, content structure, functionality, visual experience and future expansion architecture.
+
+Suggested routes:
+
+/ventures/recruitment
+/ventures/career
+/ventures/astrology
+/ventures/fashion
+/ventures/real-estate
+
+The Ventures page must feel like entering five distinct business environments within one institutional group.
+
+D. INDIVIDUAL HORIZON EXPERIENCES
+
+Build complete independent environments for all five horizons.
+
+Recruitment
+
+Purpose:
+Build a structured recruitment and employer-facing service environment.
+
+Potential functionality:
+
+* Employer information.
+* Recruitment requirements.
+* Hiring process explanation.
+* Candidate discovery workflow.
+* Recruitment enquiry.
+* Employer onboarding prototype.
+* Recruitment request tracking prototype.
+
+Career
+
+Purpose:
+Help individuals make better career decisions and access meaningful career support.
+
+Potential functionality:
+
+* Career discovery.
+* Career positioning.
+* Professional profile.
+* Career guidance workflows.
+* Career resources.
+* Application and enquiry interfaces.
+* Career service information.
+
+Astrology
+
+Purpose:
+Build an independent astrology experience with a clear distinction between traditional astrological calculations, interpretation and human review.
+
+Potential functionality:
+
+* Birth information input.
+* Chart generation interface.
+* D1 chart presentation.
+* Planetary position presentation.
+* Dasha information.
+* Transit information.
+* Report request workflow.
+* Human review workflow.
+
+Do not fabricate astrological calculations.
+
+Use a verified calculation engine and clearly identify any functionality that is still a prototype.
+
+Fashion
+
+Purpose:
+Build an independent fashion discovery and shopping environment.
+
+Potential functionality:
+
+* Brand discovery.
+* Product discovery.
+* Product detail pages.
+* Product comparisons.
+* Collections.
+* Search and filtering.
+* Brand onboarding prototype.
+* Wishlist.
+* Shopping interface.
+* Inventory integration architecture.
+
+Do not present mock products as real purchasable inventory.
+
+Real Estate
+
+Purpose:
+Build an independent real estate information and services environment.
+
+Potential functionality:
+
+* Property-related information.
+* Real estate service discovery.
+* Research and insights.
+* Enquiry workflows.
+* Document and information interfaces.
+* Future transaction infrastructure architecture.
+
+Do not invent listings, property ownership, regulatory approvals or verified property data.
+
+5. CINEMATIC 3D EXPERIENCE
+
+This is one of the highest-priority development areas.
+
+Explore and implement appropriate technologies, including:
+
+* Three.js.
+* React Three Fiber, if compatible with the existing architecture.
+* WebGL.
+* GLSL shaders.
+* Custom lighting systems.
+* Physically based rendering.
+* Depth and atmospheric effects.
+* Particle systems.
+* Volumetric lighting.
+* Procedural materials.
+* Camera movement.
+* Scroll-driven animation.
+* Motion-based interactions.
+* WebGPU where practical and supported.
+
+The objective is not to use 3D everywhere.
+
+The objective is to create meaningful spatial experiences that communicate the institution’s identity.
+
+Possible experiences:
+
+1. Immersive architectural environments.
+2. Spatial navigation.
+3. Cinematic transitions between institutional sections.
+4. Living visual environments.
+5. Subtle interactive objects.
+6. Depth-based storytelling.
+7. Dynamic lighting.
+8. Scroll-responsive environments.
+9. Realistic material surfaces.
+10. Carefully designed loading transitions.
+
+All 3D environments must be optimized.
+
+Requirements:
+
+* Responsive rendering.
+* Adaptive quality.
+* Lazy loading.
+* Frame-rate management.
+* Reduced-motion support.
+* Mobile fallbacks.
+* GPU resource disposal.
+* Efficient asset loading.
+* Graceful handling of unsupported devices.
+
+Never sacrifice usability or accessibility for visual effects.
+
+6. MOTION AND CINEMATIC ENGINE
+
+Create a consistent motion system for the entire institution.
+
+Use suitable technologies such as GSAP, Framer Motion or native Web Animations API depending on the project architecture.
+
+Implement:
+
+* Page transitions.
+* Section reveals.
+* Scroll-driven storytelling.
+* Camera transitions.
+* Parallax.
+* Depth effects.
+* Text animation.
+* Interactive navigation.
+* Micro-interactions.
+* Smooth loading experiences.
+* Context-sensitive transitions.
+
+Every animation must have a purpose.
+
+Avoid:
+
+* Excessive movement.
+* Long unnecessary delays.
+* Flashing.
+* Sudden content appearance.
+* Animation blocking navigation.
+* Inaccessible motion effects.
+
+7. FUNCTIONAL WEBSITE SYSTEMS
+
+Build the actual website functionality, not just visual demonstrations.
+
+Core systems should include:
+
+1. Global navigation.
+2. Responsive navigation.
+3. User authentication architecture.
+4. User profiles.
+5. Contact and enquiry systems.
+6. Form validation.
+7. Search.
+8. Filtering.
+9. Content management architecture.
+10. Notification architecture.
+11. Analytics architecture.
+12. Error handling.
+13. Loading states.
+14. Empty states.
+15. Permission management.
+16. Secure API communication.
+17. Database architecture.
+18. Administrative interfaces.
+19. Audit logging where appropriate.
+20. Scalable modular components.
+
+All interactive controls must perform their advertised actions.
+
+Do not leave fake buttons, dead links or decorative forms.
+
+8. AUTOMATION ARCHITECTURE
+
+Design a central automation layer that can eventually connect all five horizons.
+
+Potential workflows:
+
+* User registration.
+* Enquiry processing.
+* Lead categorization.
+* Request assignment.
+* Internal notifications.
+* Follow-up reminders.
+* Application status updates.
+* Report generation.
+* Document processing.
+* Administrative approvals.
+* Customer communication.
+* Operational reporting.
+
+Explore suitable tools and integrations, including:
+
+* Supabase.
+* PostgreSQL.
+* Supabase Auth.
+* Edge Functions.
+* Webhooks.
+* n8n.
+* Resend or equivalent email services.
+* Secure third-party APIs.
+
+Do not install unnecessary services.
+
+Every integration must have a documented purpose, security model, cost implication and failure-handling strategy.
+
+Build the architecture so that additional horizons can be introduced without rebuilding the entire platform.
+
+9. DATABASE AND BACKEND
+
+Design a modular backend.
+
+Separate data by business domain.
+
+Establish:
+
+* User records.
+* Profiles.
+* Enquiries.
+* Horizon-specific records.
+* Content records.
+* Administrative permissions.
+* Workflow records.
+* Notifications.
+* Audit records.
+
+Use proper database relationships, validation and access controls.
+
+Apply Row Level Security where supported.
+
+Never expose service-role keys, private API keys, credentials or sensitive information in frontend code.
+
+Never create production integrations using invented credentials.
+
+If an integration requires my authorization, prepare it and request access at the appropriate stage.
+
+10. FINANCIAL AND LEGAL ACTIVATION BOUNDARY
+
+This is a strict founder instruction.
+
+TOVENZA is not yet legally incorporated.
+
+The current objective is to build and validate the digital institution.
+
+Therefore:
+
+* No live payment collection.
+* No real settlement processing.
+* No live refund processing.
+* No automatic billing.
+* No claims of registered-company status.
+* No false partner or merchant relationships.
+* No real-money transaction flows.
+* No production financial commitments.
+
+Build payment architecture only as a future-ready, disabled integration.
+
+Build demonstration experiences with clearly labelled test data.
+
+Do not activate any regulated or legally consequential functionality without explicit approval.
+
+11. DESIGN SYSTEM AND COMPONENT ARCHITECTURE
+
+Develop a reusable design system.
+
+Include:
+
+* Global typography.
+* Colour tokens.
+* Spacing.
+* Responsive breakpoints.
+* Navigation components.
+* Buttons.
+* Forms.
+* Motion presets.
+* 3D scene management.
+* Loading states.
+* Error states.
+* Accessibility utilities.
+* Horizon-specific design extensions.
+
+Avoid building five disconnected websites.
+
+Each horizon should be independent in experience but connected through one institutional design and technical system.
+
+12. RESPONSIVENESS AND ACCESSIBILITY
+
+The complete website must work across:
+
+* Desktop.
+* Laptop.
+* Tablet.
+* Mobile.
+* High-resolution displays.
+
+Pay particular attention to mobile GPU limitations.
+
+Implement:
+
+* Semantic HTML.
+* Keyboard navigation.
+* Visible focus states.
+* Screen-reader labels.
+* Contrast checks.
+* Reduced-motion preferences.
+* Responsive typography.
+* Appropriate touch targets.
+
+Do not assume desktop is the only target.
+
+13. PERFORMANCE, SEO AND SECURITY
+
+Implement:
+
+Performance:
+
+* Core Web Vitals optimization.
+* Image optimization.
+* Video optimization.
+* Code splitting.
+* Lazy loading.
+* Efficient rendering.
+* Asset caching.
+* Bundle analysis.
+
+SEO:
+
+* Page titles.
+* Meta descriptions.
+* Canonical URLs.
+* Sitemap.
+* Robots configuration.
+* Structured data where appropriate.
+* Social sharing metadata.
+* Search-friendly content architecture.
+
+Security:
+
+* Input sanitization.
+* Server-side validation.
+* Authentication protection.
+* Authorization checks.
+* Rate limiting where appropriate.
+* Secure secrets management.
+* Dependency auditing.
+* Error monitoring without leaking sensitive data.
+
+14. TESTING AND QUALITY ASSURANCE
+
+Test every major feature.
+
+Include:
+
+* Unit tests.
+* Integration tests.
+* End-to-end tests.
+* Responsive tests.
+* Navigation tests.
+* Form tests.
+* Authentication tests.
+* API tests.
+* Database permission tests.
+* Performance tests.
+* Accessibility checks.
+
+Test all five horizons independently.
+
+Test the complete visitor journey from homepage to individual horizon.
+
+Never report a feature as complete simply because its page renders.
+
+A feature is complete only when its actual behaviour has been tested.
+
+15. EXECUTION METHODOLOGY
+
+Execute in these stages:
+
+PHASE 0 — REPOSITORY DISCOVERY
+Understand the project, architecture, assets and existing functionality.
+
+PHASE 1 — INSTITUTIONAL FOUNDATION
+Establish the global design system, technical foundation and routing.
+
+PHASE 2 — CORE EXPERIENCE
+Complete The Aperture and The Institution.
+
+PHASE 3 — VENTURES ARCHITECTURE
+Build the five-horizon navigation and independent page foundations.
+
+PHASE 4 — HORIZON DEVELOPMENT
+Build Recruitment, Career, Astrology, Fashion and Real Estate environments.
+
+PHASE 5 — CINEMATIC ENGINE
+Integrate and optimize 3D, shaders, lighting, animation and transitions.
+
+PHASE 6 — FUNCTIONAL SYSTEMS
+Implement authentication architecture, forms, data systems, administration and workflows.
+
+PHASE 7 — AUTOMATION
+Build integration-ready automation infrastructure.
+
+PHASE 8 — QUALITY AND PERFORMANCE
+Test, optimize, secure and repair the complete experience.
+
+PHASE 9 — FINAL INSTITUTIONAL AUDIT
+Verify every page, feature, route, asset, integration and user journey.
+
+These phases are execution stages, not excuses to stop after producing documentation.
+
+After each phase:
+
+1. Implement the work.
+2. Run the relevant tests.
+3. Fix errors.
+4. Verify the result.
+5. Document what changed.
+6. Identify the next executable task.
+
+16. AUTONOMOUS ENGINEERING RULES
+
+You are expected to make sound technical decisions without asking me to approve every minor implementation detail.
+
+However:
+
+* Do not make irreversible decisions without approval.
+* Do not delete valuable assets.
+* Do not introduce paid services without identifying their cost.
+* Do not expose credentials.
+* Do not deploy production changes without authorization.
+* Do not activate real payments.
+* Do not fabricate functionality.
+* Do not replace approved visual concepts without a compelling reason.
+
+When multiple technical solutions exist, choose the most maintainable, scalable and cost-efficient solution compatible with the existing project.
+
+Prefer open-source technologies and avoid unnecessary recurring expenditure.
+
+If something cannot be implemented because an API key, account, permission or external service is missing, build the safe integration boundary and explain exactly what is needed.
+
+17. YOUR FIRST EXECUTION
+
+Start by inspecting the actual project.
+
+Do not immediately rewrite everything.
+
+Produce a concise technical assessment containing:
+
+1. Existing project architecture.
+2. Existing completed pages.
+3. Existing reusable assets.
+4. Existing working functionality.
+5. Broken or incomplete functionality.
+6. Missing infrastructure.
+7. Recommended technical architecture.
+8. Immediate implementation priorities.
+
+Then immediately begin PHASE 1.
+
+Do not stop at recommendations.
+
+Work directly in the repository, preserve existing work and make real code changes.
+
+18. DEFINITION OF SUCCESS
+
+The finished TOVENZA digital institution should have:
+
+* A distinctive cinematic homepage.
+* A sophisticated institutional experience.
+* Four fully developed institutional foundations.
+* Five independent business horizons.
+* A consistent global design system.
+* Meaningful 3D and immersive interactions.
+* Responsive desktop and mobile experiences.
+* Functional navigation and user journeys.
+* Secure backend architecture.
+* Scalable database architecture.
+* Automation-ready infrastructure.
+* Administrative capabilities.
+* Search and discovery systems.
+* Tested functionality.
+* Strong performance.
+* SEO foundations.
+* A maintainable codebase.
+* Clear separation between prototypes and production capabilities.
+
+The finished product must not look like a template assembled from generic website components.
+
+It must feel like a coherent, ambitious, carefully engineered institution.
+
+⸻
+
+FINAL FOUNDER DIRECTIVE
+
+Think beyond the conventional website.
+
+Do not build for a temporary launch.
+
+Build the digital foundation of an institution that can grow, evolve, serve different industries, introduce new businesses, support complex operations and remain structurally coherent over decades.
+
+Do not confuse visual complexity with quality.
+
+Do not confuse technical sophistication with business value.
+
+Do not confuse a functioning prototype with a live business.
+
+Every page, interaction, database, automation and visual decision must have a clear purpose.
+
+Your job is to convert the TOVENZA vision into a working digital reality.
+
+Beyond Business. Built to Endure.
+
+BEGIN WITH THE EXISTING PROJECT. AUDIT. BUILD. TEST. IMPROVE. CONTINUE.

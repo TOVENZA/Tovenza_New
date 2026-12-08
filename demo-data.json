@@ -1,0 +1,68 @@
+{
+  "purpose": "Fictional records for local validation. All email addresses use the reserved .test suffix.",
+  "profiles": {
+    "member": {
+      "email": "visitor@example.test",
+      "name": "Sample Visitor",
+      "focus": "Exploring the five horizons and local enquiry tracking."
+    },
+    "operator": {
+      "email": "operator@example.test",
+      "name": "Sample Operator",
+      "focus": "Validating the local operations workspace."
+    }
+  },
+  "enquiries": [
+    {
+      "domain": "recruitment",
+      "category": "hiring-brief",
+      "detail": "Sample hiring brief for a coordinator. The fictional team is testing a structured assessment workflow.",
+      "structured": { "role": "Test Operations Coordinator", "location": "Sample hybrid arrangement" },
+      "steps": ["in-review"]
+    },
+    {
+      "domain": "career",
+      "category": "career-guidance",
+      "detail": "Sample question about comparing two fictional career paths and setting practical decision criteria.",
+      "structured": { "focus": "Test product operations" },
+      "steps": ["in-review", "resolved"]
+    },
+    {
+      "domain": "astrology",
+      "category": "human-review",
+      "detail": "Sample question about the difference between a calculated D1 chart and human interpretation."
+    },
+    {
+      "domain": "fashion",
+      "category": "brand-onboarding",
+      "detail": "Sample enquiry about sharing a fictional capsule collection for editorial discovery.",
+      "structured": { "label": "Sample Material Study" }
+    },
+    {
+      "domain": "real-estate",
+      "category": "research-enquiry",
+      "detail": "Sample request to review a general diligence checklist for a fictional research scenario.",
+      "structured": { "area": "Sample area for validation" },
+      "steps": ["closed"]
+    },
+    {
+      "domain": "general",
+      "category": "general-enquiry",
+      "detail": "Sample contact form enquiry to confirm that a general message appears in the operations queue."
+    }
+  ],
+  "notes": [
+    {
+      "slug": "sample-workspace-tour",
+      "title": "Sample workspace tour",
+      "body": "This fictional published note verifies that institutional content can be discovered in the local search. All examples are for testing the workspace.",
+      "state": "published"
+    },
+    {
+      "slug": "sample-internal-draft",
+      "title": "Sample internal draft",
+      "body": "This fictional draft is kept in Operations to demonstrate how an operator can edit and manage content before publication.",
+      "state": "draft"
+    }
+  ]
+}
