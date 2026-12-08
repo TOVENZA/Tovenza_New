@@ -129,18 +129,29 @@ function originSetting(value) {
 
 function localOrigin(request) {
   const host = request.headers.host || '';
-  const port = request.socket.localPort;
-  return [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`].includes(host) ? 'http://' + host : '';
+  const port = request.socket?.localPort;
+  return port && [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`].includes(host) ? 'http://' + host : '';
+}
+
+function forwardedOrigin(request, allowedSet, previewPattern) {
+  const host = String(request.headers['x-forwarded-host'] || request.headers.host || '').split(',')[0].trim().toLowerCase();
+  const proto = String(request.headers['x-forwarded-proto'] || 'https').split(',')[0].trim().toLowerCase();
+  if (proto !== 'https' || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host)) return '';
+  const candidate = 'https://' + host;
+  if (allowedSet.has(candidate) || previewPattern.test(candidate)) return candidate;
+  return '';
 }
 
 export function app({
-  store = createStore(), canonicalOrigin = '', analytics = true, index = false, autoDeliver = false,
-  ephemeris = null,
+  store = createStore(), canonicalOrigin = '', allowedOrigins = [], trustProxy = false,
+  analytics = true, index = false, autoDeliver = false, deliverOnWrite = false, ephemeris = null,
   logger = (event) => process.stderr.write(event + '\n')
 } = {}) {
   const origin = originSetting(canonicalOrigin);
   if (index && !origin) throw new Error('Indexing requires TOVENZA_ORIGIN');
-  const secure = Boolean(origin);
+  const allowedSet = new Set([...(origin ? [origin] : []), ...allowedOrigins.map(originSetting).filter(Boolean)]);
+  const previewPattern = /^https:\/\/tovenzanew(?:-[a-z0-9-]+)*\.vercel\.app$/;
+  const secure = Boolean(origin || allowedSet.size || trustProxy);
   const allow = rateLimits();
   let activeAuthJobs = 0;
   let activeCharts = 0;
@@ -167,7 +178,9 @@ export function app({
 
   async function handle(req, res) {
     secureHeaders(res, secure);
-    const requestOrigin = origin || localOrigin(req);
+    const requestOrigin = trustProxy
+      ? (forwardedOrigin(req, allowedSet, previewPattern) || (req.headers['x-forwarded-host'] ? '' : origin || localOrigin(req)))
+      : (origin || localOrigin(req));
     if (!requestOrigin || !req.url?.startsWith('/') || req.url.startsWith('//')) {
       throw new RequestError(400, 'The request address is invalid.');
     }
@@ -203,7 +216,8 @@ export function app({
       return true;
     }
     function limited(group, limit) {
-      const key = group + ':' + (req.socket.remoteAddress || 'local');
+      const forwarded = trustProxy ? String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
+      const key = group + ':' + (forwarded || req.socket?.remoteAddress || 'local');
       if (allow(key, limit)) return;
       res.setHeader('Retry-After', '60');
       throw new RequestError(429, 'Too many requests. Try again in about a minute.');
@@ -403,6 +417,7 @@ export function app({
       }
       const structured = Object.fromEntries((topic.fields ?? []).map(({ key, max }) => [key, field(form, 'context-' + key, { max })]));
       const id = store.submit(viewer.id, { domain, category, detail, key, structured });
+      if (deliverOnWrite) deliver();
       return redirect(res, '/account/enquiries/' + id + '?recorded=1');
     }
     const change = path.match(/^\/operations\/enquiries\/([a-f0-9-]+)\/status$/);
@@ -416,6 +431,7 @@ export function app({
       if (result === 'missing') return missing();
       const back = '/operations/enquiries/' + change[1];
       if (result === 'conflict') throw new RequestError(409, 'Reload the enquiry to see its latest status and available actions.', back, 'Reload enquiry');
+      if (deliverOnWrite) deliver();
       return redirect(res, back + '?updated=1');
     }
     if (path.startsWith('/operations/notes/')) {
@@ -444,56 +460,22 @@ export function app({
   return server;
 }
 
-// Vercel server entry point
-const vercelServer = app({
-  store: createStore(':memory:'),
-  canonicalOrigin:
-    process.env.TOVENZA_ORIGIN || 'https://tovenzanew.vercel.app',
-  analytics: false,
-  index: false,
-  autoDeliver: false
-});
-
-export default vercelServer;
-
-// Local development server
-if (
-  process.env.VERCEL !== '1' &&
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.umask(0o077);
-
   const store = createStore(process.env.TOVENZA_DB || dataFile);
   const port = Number(process.env.PORT || 4173);
-
   let ephemeris;
-
   try {
     ephemeris = connectEphemeris(process.env.TOVENZA_SWETEST);
   } catch {
-    process.stderr.write(
-      'Chart workspace disabled because the configured engine did not pass its reference check.\n'
-    );
+    process.stderr.write('Chart workspace disabled because the configured engine did not pass its reference check.\n');
   }
-
   const server = app({
-    store,
-    ephemeris,
-    autoDeliver: true,
-    canonicalOrigin: process.env.TOVENZA_ORIGIN,
-    index: process.env.TOVENZA_INDEX === '1',
-    analytics: process.env.TOVENZA_ANALYTICS !== '0'
+    store, ephemeris, autoDeliver: true, canonicalOrigin: process.env.TOVENZA_ORIGIN,
+    index: process.env.TOVENZA_INDEX === '1', analytics: process.env.TOVENZA_ANALYTICS !== '0'
   });
-
-  server.listen(port, '127.0.0.1', () => {
-    process.stdout.write(
-      `Tovenza at http://127.0.0.1:${server.address().port}\n`
-    );
-  });
-
+  server.listen(port, '127.0.0.1', () => process.stdout.write(`Tovenza at http://127.0.0.1:${server.address().port}\n`));
   const stop = () => server.close(() => store.close());
-
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
 }
