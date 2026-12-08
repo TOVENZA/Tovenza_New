@@ -443,7 +443,17 @@ export function app({
 
   return server;
 }
+// Vercel server entry point
+const vercelServer = app({
+  store: createStore(':memory:'),
+  canonicalOrigin:
+    process.env.TOVENZA_ORIGIN || 'https://tovenzanew.vercel.app',
+  analytics: false,
+  index: false,
+  autoDeliver: false
+});
 
+export default vercelServer;
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.umask(0o077);
   const store = createStore(process.env.TOVENZA_DB || dataFile);
