@@ -1,6 +1,6 @@
 import { careerResources, diligence, findTopic, foundations, horizons, horizonBySlug, labels, products, statuses, transitions } from './content.mjs';
 import { payments } from './integrations.mjs';
-import release from './package.json' with { type: 'json' };
+import release from '../package.json' with { type: 'json' };
 
 export const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
