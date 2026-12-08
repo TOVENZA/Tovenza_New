@@ -443,6 +443,7 @@ export function app({
 
   return server;
 }
+
 // Vercel server entry point
 const vercelServer = app({
   store: createStore(':memory:'),
@@ -454,26 +455,45 @@ const vercelServer = app({
 });
 
 export default vercelServer;
+
+// Local development server
 if (
   process.env.VERCEL !== '1' &&
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) { {
+) {
   process.umask(0o077);
+
   const store = createStore(process.env.TOVENZA_DB || dataFile);
   const port = Number(process.env.PORT || 4173);
+
   let ephemeris;
+
   try {
     ephemeris = connectEphemeris(process.env.TOVENZA_SWETEST);
   } catch {
-    process.stderr.write('Chart workspace disabled because the configured engine did not pass its reference check.\n');
+    process.stderr.write(
+      'Chart workspace disabled because the configured engine did not pass its reference check.\n'
+    );
   }
+
   const server = app({
-    store, ephemeris, autoDeliver: true, canonicalOrigin: process.env.TOVENZA_ORIGIN,
-    index: process.env.TOVENZA_INDEX === '1', analytics: process.env.TOVENZA_ANALYTICS !== '0'
+    store,
+    ephemeris,
+    autoDeliver: true,
+    canonicalOrigin: process.env.TOVENZA_ORIGIN,
+    index: process.env.TOVENZA_INDEX === '1',
+    analytics: process.env.TOVENZA_ANALYTICS !== '0'
   });
-  server.listen(port, '127.0.0.1', () => process.stdout.write(`Tovenza at http://127.0.0.1:${server.address().port}\n`));
+
+  server.listen(port, '127.0.0.1', () => {
+    process.stdout.write(
+      `Tovenza at http://127.0.0.1:${server.address().port}\n`
+    );
+  });
+
   const stop = () => server.close(() => store.close());
+
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
 }
