@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TOVENZA — The Atelier | Beyond Business, Built to Endure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tvz-bg-primary: #ffffff;
+      --tvz-bg-alabaster: #f8f9fb;
+      --tvz-text-primary: #0b0d12;
+      --tvz-text-secondary: #374151;
+      --tvz-text-muted: #6b7280;
+      --tvz-border-hairline: #e6e8ee;
+      --tvz-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --active-accent: #1d4ed8;
+      --active-tint: #eff6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: var(--tvz-bg-alabaster); color: var(--tvz-text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased; touch-action: none;
+    }
+    .stage-bg {
+      position: fixed; inset: 0; z-index: 1;
+      background:
+        radial-gradient(circle at 50% 48%, var(--active-tint) 0%, transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+      transition: background 0.8s ease;
+    }
+    .typo-layer {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 0 24px; pointer-events: none;
+      transition: transform 0.65s var(--tvz-ease-spring), opacity 0.45s ease;
+    }
+    .typo-base { z-index: 2; }
+    .vertical-eyebrow {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #525252;
+      margin-bottom: 14px; transition: color 0.5s ease;
+    }
+    .display-title {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(3.2rem, 9.5vw, 8.8rem);
+      font-weight: 700; letter-spacing: -0.04em; line-height: 0.96;
+      text-transform: uppercase; color: #0A0A0A;
+    }
+    .display-sub {
+      margin-top: 18px; font-size: clamp(0.92rem, 1.3vw, 1.08rem);
+      color: #262626; max-width: 480px; line-height: 1.55;
+    }
+    .hand-rig {
+      position: fixed; left: 50%; top: 52%; width: min(74vw, 780px);
+      aspect-ratio: 16 / 10; transform: translate(-50%, -50%);
+      z-index: 3; pointer-events: none; will-change: transform;
+    }
+    .hand-plate {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+      transition: opacity 0.38s var(--tvz-ease-spring), transform 0.45s var(--tvz-ease-spring), filter 0.38s ease;
+      will-change: opacity, transform;
+    }
+    #handSharp {
+      opacity: 0.08; transform: scale(0.985);
+      filter: invert(1) grayscale(100%) contrast(0.92) brightness(1.04);
+      mix-blend-mode: multiply;
+    }
+    #handMist {
+      opacity: 0.16; transform: scale(1);
+      filter: invert(1) blur(14px) grayscale(100%) contrast(0.85) brightness(1.08);
+      mix-blend-mode: multiply;
+    }
+    body.is-pressing #handSharp { opacity: 0.28; transform: scale(1.045); }
+    body.is-pressing #handMist { opacity: 0.04; transform: scale(1.045); }
+    #mistCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; pointer-events: none; }
+    .typo-invert {
+      z-index: 5; mix-blend-mode: difference;
+      --spot-x: 50vw; --spot-y: 50vh; --spot-r: 170px;
+      -webkit-mask-image: radial-gradient(circle var(--spot-r) at var(--spot-x) var(--spot-y), #000 35%, transparent 100%);
+      mask-image: radial-gradient(circle var(--spot-r) at var(--spot-x) var(--spot-y), #000 35%, transparent 100%);
+    }
+    .typo-invert .display-title, .typo-invert .vertical-eyebrow, .typo-invert .display-sub { color: #ffffff; }
+    .hud-top {
+      position: fixed; top: 26px; left: 32px; right: 32px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 1.05rem;
+      letter-spacing: 0.14em; color: var(--tvz-text-primary); display: flex; align-items: center; gap: 10px;
+    }
+    .wordmark-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--active-accent); transition: background 0.4s ease; }
+    .hud-actions { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+    .hud-link {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 500;
+      color: var(--tvz-text-primary); text-decoration: none; background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px); border: 1px solid var(--tvz-border-hairline);
+      padding: 6px 14px; border-radius: 999px; transition: border-color 0.25s ease;
+    }
+    .hud-link:hover { border-color: var(--active-accent); }
+    .counter-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 500;
+      color: var(--tvz-text-primary); background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px); border: 1px solid var(--tvz-border-hairline);
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .vertical-rail {
+      position: fixed; right: 30px; top: 50%; transform: translateY(-50%);
+      z-index: 10; display: flex; flex-direction: column; gap: 12px;
+    }
+    .rail-dot {
+      width: 8px; height: 8px; border-radius: 999px; border: 1px solid rgba(11, 13, 18, 0.35);
+      background: transparent; cursor: pointer; padding: 0; transition: all 0.35s var(--tvz-ease-spring);
+    }
+    .rail-dot.active { height: 26px; background: var(--active-accent); border-color: var(--active-accent); }
+    .hud-bottom {
+      position: fixed; bottom: 26px; left: 32px; right: 32px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    .cue-text {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--tvz-text-muted); background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px); border: 1px solid var(--tvz-border-hairline);
+      padding: 7px 14px; border-radius: 999px;
+    }
+    .cta-enter {
+      pointer-events: auto; display: inline-block; text-decoration: none;
+      font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 500;
+      color: #ffffff; background: var(--tvz-text-primary); border: none;
+      padding: 9px 18px; border-radius: 999px; cursor: pointer;
+      transition: transform 0.3s var(--tvz-ease-spring), background 0.3s ease;
+    }
+    .cta-enter:hover { transform: translateY(-2px); background: var(--active-accent); }
+    @media (max-width: 768px) {
+      .hand-rig { width: 96vw; }
+      .hud-top, .hud-bottom { left: 18px; right: 18px; }
+      .vertical-rail { right: 14px; }
+      .hud-bottom { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-bg"></div>
+  <section class="typo-layer typo-base" id="typoBase">
+    <span class="vertical-eyebrow" id="eyebrowBase">01 · WORKFORCE & TALENT OPERATIONS</span>
+    <h1 class="display-title" id="titleBase">RECRUITMENT</h1>
+    <p class="display-sub" id="subBase">Precision hiring pipelines, multi-geography requisition governance, and audited SLA delivery.</p>
+  </section>
+  <div class="hand-rig" id="handRig">
+    <img src="hand-sharp.jpg" alt="Sharp Hand Contact" class="hand-plate" id="handSharp" />
+    <img src="hand-mist.jpg" alt="Diffused Hand Behind Frosted Glass" class="hand-plate" id="handMist" />
+  </div>
+  <canvas id="mistCanvas"></canvas>
+  <section class="typo-layer typo-invert" id="typoInvert" aria-hidden="true">
+    <span class="vertical-eyebrow" id="eyebrowInvert">01 · WORKFORCE & TALENT OPERATIONS</span>
+    <h1 class="display-title" id="titleInvert">RECRUITMENT</h1>
+    <p class="display-sub" id="subInvert">Precision hiring pipelines, multi-geography requisition governance, and audited SLA delivery.</p>
+  </section>
+  <header class="hud-top">
+    <div class="wordmark"><span class="wordmark-dot"></span><span>TOVENZA</span></div>
+    <div class="hud-actions">
+      <a href="/institution" class="hud-link">Institution</a>
+      <a href="/sign-in" class="hud-link">Sign In</a>
+      <div class="counter-pill" id="indexCounter">01 / 05</div>
+    </div>
+  </header>
+  <nav class="vertical-rail" id="verticalRail" aria-label="TOVENZA Verticals"></nav>
+  <footer class="hud-bottom">
+    <div class="cue-text" id="cueText">MOVE TO PART THE MIST · PRESS & HOLD TO TOUCH · SCROLL TO SWITCH</div>
+    <a class="cta-enter" id="enterBtn" href="/ventures/recruitment">Enter Recruitment ↗</a>
+  </footer>
+  <script>
+    const VERTICALS = [
+      { code: "01", name: "RECRUITMENT", eyebrow: "01 · WORKFORCE & TALENT OPERATIONS", sub: "Precision hiring pipelines, multi-geography requisition governance, and audited SLA delivery.", accent: "#1D4ED8", tint: "#EFF6FF", cta: "Enter Recruitment ↗", href: "/ventures/recruitment" },
+      { code: "02", name: "CAREER", eyebrow: "02 · EXECUTIVE POSITIONING & AUDITS", sub: "Structured 60-minute positioning diagnostics and leadership transition roadmaps.", accent: "#1D4ED8", tint: "#EFF6FF", cta: "Enter Career Lab ↗", href: "/ventures/career" },
+      { code: "03", name: "ASTROLOGY", eyebrow: "03 · VEDIC EPHEMERIS & TRANSIT ENGINE", sub: "Astronomical divisional chart precision paired with Mahadasha and planetary diagnostics.", accent: "#B45309", tint: "#FFFBEB", cta: "Enter Jyotish Engine ↗", href: "/ventures/astrology" },
+      { code: "04", name: "REAL ESTATE", eyebrow: "04 · DELHI NCR ARCHITECTURAL ESTATES", sub: "Curated luxury residences and high-yield commercial assets across Noida & Gurgaon.", accent: "#7C5836", tint: "#FAF6F1", cta: "Explore NCR Estates ↗", href: "/ventures/real-estate" },
+      { code: "05", name: "FASHION", eyebrow: "05 · MONOLITH CONTEMPORARY APPAREL", sub: "Minimalist silhouettes and timeless textiles crafted with architectural restraint.", accent: "#BE123C", tint: "#FFF1F2", cta: "View Lookbook ↗", href: "/ventures/fashion" }
+    ];
+    let currentIndex = 0, isTransitioning = false;
+    const handRig = document.getElementById('handRig'), typoBase = document.getElementById('typoBase'), typoInvert = document.getElementById('typoInvert'), rail = document.getElementById('verticalRail'), canvas = document.getElementById('mistCanvas'), ctx = canvas.getContext('2d');
+    VERTICALS.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'rail-dot' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', v.name);
+      btn.addEventListener('click', () => switchVertical(idx));
+      rail.appendChild(btn);
+    });
+    let width = canvas.width = window.innerWidth, height = canvas.height = window.innerHeight;
+    function fillFrostedMist(alpha = 0.86) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(248, 249, 251, ${alpha})`; ctx.fillRect(0, 0, width, height); }
+    fillFrostedMist(0.88);
+    window.addEventListener('resize', () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; fillFrostedMist(0.88); });
+    let targetX = width * 0.5, targetY = height * 0.52, currentX = targetX, currentY = targetY, prevX = currentX, isPressing = false;
+    function eraseMistAt(x, y, radius) {
+      ctx.globalCompositeOperation = 'destination-out';
+      const grad = ctx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0.95)'); grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.45)'); grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    }
+    window.addEventListener('pointermove', (e) => { targetX = e.clientX; targetY = e.clientY; });
+    window.addEventListener('pointerdown', (e) => { if (e.target.closest('button, a')) return; isPressing = true; document.body.classList.add('is-pressing'); targetX = e.clientX; targetY = e.clientY; eraseMistAt(currentX, currentY, 175); });
+    window.addEventListener('pointerup', () => { isPressing = false; document.body.classList.remove('is-pressing'); });
+    function animate() {
+      currentX += (targetX - currentX) * 0.085; currentY += (targetY - currentY) * 0.085;
+      const velX = currentX - prevX; prevX = currentX;
+      const offsetX = (currentX - width * 0.5) * 0.38, offsetY = (currentY - height * 0.5) * 0.32;
+      const tilt = Math.max(-8, Math.min(8, velX * 0.25));
+      handRig.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) rotate(${tilt}deg)`;
+      const spotRadius = isPressing ? 225 : 165;
+      typoInvert.style.setProperty('--spot-x', `${currentX}px`); typoInvert.style.setProperty('--spot-y', `${currentY}px`); typoInvert.style.setProperty('--spot-r', `${spotRadius}px`);
+      const speed = Math.abs(velX) + Math.abs(targetY - currentY) * 0.1;
+      if (speed > 0.25 || isPressing) eraseMistAt(currentX, currentY, isPressing ? 165 : 125);
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(248, 249, 251, 0.018)'; ctx.fillRect(0, 0, width, height);
+      requestAnimationFrame(animate);
+    }
+    animate();
+    function switchVertical(nextIdx) {
+      if (isTransitioning || nextIdx === currentIndex) return;
+      isTransitioning = true; currentIndex = (nextIdx + VERTICALS.length) % VERTICALS.length;
+      const v = VERTICALS[currentIndex];
+      [typoBase, typoInvert].forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(14px)'; });
+      fillFrostedMist(0.55);
+      setTimeout(() => {
+        document.documentElement.style.setProperty('--active-accent', v.accent);
+        document.documentElement.style.setProperty('--active-tint', v.tint);
+        document.getElementById('eyebrowBase').textContent = v.eyebrow; document.getElementById('titleBase').textContent = v.name; document.getElementById('subBase').textContent = v.sub;
+        document.getElementById('eyebrowInvert').textContent = v.eyebrow; document.getElementById('titleInvert').textContent = v.name; document.getElementById('subInvert').textContent = v.sub;
+        document.getElementById('indexCounter').textContent = `${v.code} / 05`;
+        const enterBtn = document.getElementById('enterBtn'); enterBtn.textContent = v.cta; enterBtn.href = v.href;
+        document.querySelectorAll('.rail-dot').forEach((dot, i) => dot.classList.toggle('active', i === currentIndex));
+        [typoBase, typoInvert].forEach(el => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; });
+        setTimeout(() => { isTransitioning = false; }, 350);
+      }, 240);
+    }
+    let wheelLock = false;
+    window.addEventListener('wheel', (e) => { if (wheelLock || Math.abs(e.deltaY) < 18) return; wheelLock = true; switchVertical(e.deltaY > 0 ? currentIndex + 1 : currentIndex - 1); setTimeout(() => { wheelLock = false; }, 750); }, { passive: true });
+    let dragStartY = null;
+    window.addEventListener('pointerdown', (e) => { dragStartY = e.clientY; });
+    window.addEventListener('pointerup', (e) => { if (dragStartY === null) return; const deltaY = dragStartY - e.clientY; if (Math.abs(deltaY) > 65) switchVertical(deltaY > 0 ? currentIndex + 1 : currentIndex - 1); dragStartY = null; });
+  </script>
+</body>
+</html>

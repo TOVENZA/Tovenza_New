@@ -22,6 +22,7 @@ import {
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const dataFile = fileURLToPath(new URL('../data/tovenza.sqlite', import.meta.url));
 const assetTypes = {
+  '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml'
@@ -93,7 +94,7 @@ function redirect(res, location, cookie) {
 }
 
 async function asset(req, res, path) {
-  if (!/^\/(?:(?:style|story)\.css|(?:main|motion|scene|scroll-story)\.mjs|media\/[a-z0-9/.-]+|\.well-known\/security\.txt)$/.test(path)) return false;
+  if (!/^\/(?:index\.html|(?:style|story)\.css|(?:main|motion|scene|scroll-story)\.mjs|hand-(?:mist|sharp)\.jpg|media\/[a-z0-9/.-]+|\.well-known\/security\.txt)$/.test(path)) return false;
   const file = resolve(root, '.' + path);
   if (!file.startsWith(root) || !Object.hasOwn(assetTypes, extname(file))) return false;
   const info = await stat(file).catch((error) => {
@@ -102,7 +103,14 @@ async function asset(req, res, path) {
   });
   if (!info?.isFile()) return false;
   const etag = `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
-  res.setHeader('Cache-Control', path.startsWith('/media/') || path === '/.well-known/security.txt' ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, no-cache');
+  res.setHeader(
+    'Cache-Control',
+    path === '/index.html'
+      ? 'no-store'
+      : (path.startsWith('/media/') || path === '/.well-known/security.txt' || path === '/hand-mist.jpg' || path === '/hand-sharp.jpg'
+          ? 'public, max-age=86400, stale-while-revalidate=604800'
+          : 'public, no-cache')
+  );
   res.setHeader('ETag', etag);
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304);
@@ -224,7 +232,14 @@ export function app({
     }
 
     if (reading) {
-      if (path === '/') return html('', apertureView(), { aperture: true });
+      if (path === '/') {
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader(
+          'Content-Security-Policy',
+          "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'" + (secure ? '; upgrade-insecure-requests' : '')
+        );
+        if (await asset(req, res, '/index.html')) return;
+      }
       if (path === '/institution') return html('The Institution', institutionView());
       if (path === '/ventures') return html('Tovenza Ventures', venturesView());
       if (path === '/contact') return html('Contact', contactView(contact, viewer, randomUUID()));
