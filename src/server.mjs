@@ -482,3 +482,24 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
 }
+let vercelServer = null;
+if (!process.argv[1] || resolve(process.argv[1]) !== fileURLToPath(import.meta.url)) {
+  let ephemeris = null;
+  if (process.env.TOVENZA_SWETEST) {
+    try {
+      ephemeris = connectEphemeris(process.env.TOVENZA_SWETEST);
+    } catch {}
+  }
+  vercelServer = app({
+    ...(process.env.TOVENZA_DB ? { store: createStore(process.env.TOVENZA_DB) } : {}),
+    ephemeris,
+    trustProxy: true,
+    deliverOnWrite: true,
+    canonicalOrigin: process.env.TOVENZA_ORIGIN || (process.env.VERCEL_ENV === 'production' ? 'https://tovenza.in' : ''),
+    allowedOrigins: process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : [],
+    index: process.env.TOVENZA_INDEX === '1',
+    analytics: process.env.TOVENZA_ANALYTICS !== '0'
+  });
+}
+
+export default vercelServer;
