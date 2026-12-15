@@ -3,3 +3,9 @@ data/
 node_modules/
 .vercel
 .DS_Store
+
+.env*
+!.env.example
+*.pem
+*.key
+.DS_Store

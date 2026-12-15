@@ -62,7 +62,10 @@ export function rateLimits(windowMs = 60_000) {
     }
     const entry = entries.get(key);
     if (!entry || entry.until <= now) {
-      if (entries.size >= 10000 && !entry) return false;
+      if (entries.size >= 10000 && !entry) {
+        for (const [k, value] of entries) if (value.until <= now) entries.delete(k);
+        if (entries.size >= 10000) entries.delete(entries.keys().next().value);
+      }
       entries.set(key, { hits: 1, until: now + windowMs });
       return true;
     }

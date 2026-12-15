@@ -15,8 +15,8 @@ import {
 } from './security.mjs';
 import {
   accountView, apertureView, authView, chartView, compareView, contactView, enquiryView, errorView, esc,
-  horizonView, institutionView, noteForm, operationsView, page, productView, readingView,
-  searchView, venturesView, workspaceView
+  horizonView, institutionView, noteForm, operationsView, page, privacyView, productView, readingView,
+  searchView, termsView, venturesView, workspaceView
 } from './views.mjs';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
@@ -27,7 +27,7 @@ const assetTypes = {
   '.svg': 'image/svg+xml'
 };
 const indexable = [
-  '/', '/institution', '/ventures', '/contact', '/workspace',
+  '/', '/institution', '/ventures', '/contact', '/workspace', '/privacy', '/terms',
   ...horizons.map((item) => `/ventures/${item.slug}`),
   ...careerResources.map((item) => `/ventures/career/resources/${item.slug}`),
   ...products.map((item) => `/ventures/fashion/collection/${item.slug}`)
@@ -72,13 +72,13 @@ function field(form, key, { min = 0, max, trim = true } = {}) {
 }
 
 function secureHeaders(res, secure) {
-  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'" + (secure ? '; upgrade-insecure-requests' : ''));
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
   res.setHeader('Cache-Control', 'private, no-store');
-  if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  if (secure) res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
 }
 
 function send(req, res, status, body, type = 'text/html; charset=utf-8') {
@@ -93,7 +93,7 @@ function redirect(res, location, cookie) {
 }
 
 async function asset(req, res, path) {
-  if (!/^\/(?:(?:style|story)\.css|(?:main|motion|scene|scroll-story)\.mjs|media\/[a-z0-9/.-]+)$/.test(path)) return false;
+  if (!/^\/(?:(?:style|story)\.css|(?:main|motion|scene|scroll-story)\.mjs|media\/[a-z0-9/.-]+|\.well-known\/security\.txt)$/.test(path)) return false;
   const file = resolve(root, '.' + path);
   if (!file.startsWith(root) || !Object.hasOwn(assetTypes, extname(file))) return false;
   const info = await stat(file).catch((error) => {
@@ -102,7 +102,7 @@ async function asset(req, res, path) {
   });
   if (!info?.isFile()) return false;
   const etag = `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
-  res.setHeader('Cache-Control', path.startsWith('/media/') ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, no-cache');
+  res.setHeader('Cache-Control', path.startsWith('/media/') || path === '/.well-known/security.txt' ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, no-cache');
   res.setHeader('ETag', etag);
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304);
@@ -138,7 +138,7 @@ function forwardedOrigin(request, allowedSet, previewPattern) {
   const proto = String(request.headers['x-forwarded-proto'] || 'https').split(',')[0].trim().toLowerCase();
   if (proto !== 'https' || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host)) return '';
   const candidate = 'https://' + host;
-  if (allowedSet.has(candidate) || previewPattern.test(candidate)) return candidate;
+  if (allowedSet.has(candidate) || previewPattern?.test(candidate)) return candidate;
   return '';
 }
 
@@ -150,7 +150,7 @@ export function app({
   const origin = originSetting(canonicalOrigin);
   if (index && !origin) throw new Error('Indexing requires TOVENZA_ORIGIN');
   const allowedSet = new Set([...(origin ? [origin] : []), ...allowedOrigins.map(originSetting).filter(Boolean)]);
-  const previewPattern = /^https:\/\/tovenzanew(?:-[a-z0-9-]+)*\.vercel\.app$/;
+  const previewPattern = process.env.VERCEL_ENV === 'production' ? null : /^https:\/\/tovenzanew(?:-[a-z0-9-]+)*\.vercel\.app$/;
   const secure = Boolean(origin || allowedSet.size || trustProxy);
   const allow = rateLimits();
   let activeAuthJobs = 0;
@@ -229,8 +229,10 @@ export function app({
       if (path === '/ventures') return html('Tovenza Ventures', venturesView());
       if (path === '/contact') return html('Contact', contactView(contact, viewer, randomUUID()));
       if (path === '/workspace') return html('Workspace notice', workspaceView());
+      if (path === '/privacy') return html('Privacy Notice', privacyView());
+      if (path === '/terms') return html('Terms of Use', termsView());
       if (path === '/search' || path === '/api/search') {
-        if (path.startsWith('/api/')) limited('search', 120);
+        limited('search', 120);
         const q = (query.get('q') || '').trim().slice(0, 100);
         const area = (query.get('area') || '').slice(0, 40);
         const results = search(q, area, store.publishedNotes());
@@ -278,9 +280,10 @@ export function app({
         if (!member()) return;
         return html('Your account', accountView(viewer, store.accountEnquiries(viewer.id), store.notifications(viewer.id), query.get('saved') === '1'));
       }
-      const accountRecord = path.match(/^(\/api)?\/account\/enquiries\/([a-z0-9-]+)$/);
+      const accountRecord = path.match(/^(\/api)?\/account\/enquiries\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/);
       if (accountRecord) {
         if (!member()) return;
+        limited('account-read', 120);
         const item = store.ownedBy(accountRecord[2], viewer.id);
         if (!item) return missing();
         if (accountRecord[1]) {

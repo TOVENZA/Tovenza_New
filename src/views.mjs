@@ -33,8 +33,8 @@ function header(path, viewer, aperture) {
 function footer() {
   return `<footer class="site-foot"><div class="shell foot-inner">
     <div>${brand()}<p>Beyond Business. Built to Endure.</p></div>
-    <nav aria-label="Footer"><a href="/institution">Institution</a><a href="/ventures">Ventures</a><a href="/contact">Contact</a><a href="/workspace">Workspace notice</a></nav>
-    <div class="foot-settings"><p class="eyebrow">Rooted in India</p>${motionControl()}</div>
+    <nav aria-label="Footer"><a href="/institution">Institution</a><a href="/ventures">Ventures</a><a href="/contact">Contact</a><a href="/workspace">Workspace notice</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <div class="foot-settings"><p class="eyebrow">Rooted in India</p><p class="small"><a class="underlink" href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a></p>${motionControl()}</div>
   </div></footer>`;
 }
 
@@ -239,7 +239,7 @@ function fashionContent(query) {
 function propertyContent() {
   return `<section class="special-section" id="checklist" aria-labelledby="checklist-heading">
     <h2 id="checklist-heading">Due diligence checklist</h2>
-    <p>Selections stay in this browser. Use this worksheet to track research questions.</p>
+    <p>Selections stay in this browser session. Use this worksheet to track research questions.</p>
     <ul class="checklist">${diligence.map(([key, title, detail]) => `<li><label>
       <input type="checkbox" value="${key}" data-diligence><span><strong>${esc(title)}</strong><small>${esc(detail)}</small></span>
     </label></li>`).join('')}</ul><p id="diligence-progress" class="small" role="status"></p>
@@ -458,9 +458,70 @@ export function noteForm(note, creating) {
 export function workspaceView() {
   return readingView('Workspace notice', 'A local institutional workspace.', [
     'Tovenza is an institutional project in development. Use sample information to validate the workspace.',
-    'Accounts, profiles, enquiries, and internal notifications are stored locally. Aggregate page counts omit account identifiers, search terms, and IP addresses. Browser-only tools store saved design studies, checklist selections, and your motion preference on this device.',
-    'The workspace has no live commerce, financial services, property listings, or automated astrology calculations. A recorded enquiry creates a local record for testing and does not guarantee a response.'
-  ], '/contact', 'Contact Tovenza');
+    'Accounts, profiles, enquiries, and internal notifications are stored locally. Aggregate page counts omit account identifiers, search terms, and IP addresses. Saved design studies and checklist selections stay in browser session storage for this session, while your motion preference stays in local browser storage on this device.',
+    'The workspace has no live commerce, financial services, property listings, or automated astrology calculations. A recorded enquiry creates a local record for testing and does not guarantee a response. See the Privacy Notice and Terms of Use for full data-handling and DPDP Act details.'
+  ], '/privacy', 'Read Privacy Notice');
+}
+
+function legalArticle(kicker, title, intro, sections, backHref, backText) {
+  return `<article class="shell narrow standalone">${eyebrow(kicker)}<h1>${esc(title)}</h1><p class="reading">${esc(intro)}</p>${sections.map(([heading, paragraphs]) => `<section class="special-section"><h2>${esc(heading)}</h2>${paragraphs.map((text) => `<p class="reading">${esc(text)}</p>`).join('')}</section>`).join('')}${button(backText, backHref, 'button--outline')}</article>`;
+}
+
+export function privacyView() {
+  return legalArticle('DPDP Privacy Notice', 'Local-processing privacy notice.',
+    'Tovenza is a founder-led institutional workspace rooted in India. This notice describes how personal data is processed under the Digital Personal Data Protection Act, 2023 (DPDP Act) in this local validation and hosted preview environment.',
+    [
+      ['Data Fiduciary and Grievance Officer', [
+        'Tovenza acts as the Data Fiduciary for data submitted through this workspace.',
+        'For any privacy questions, consent withdrawal, or Data Principal grievances under the DPDP Act, contact the designated Grievance Officer at support.tovenza@gmail.com.'
+      ]],
+      ['Personal data processed and purposes', [
+        'Accounts and authentication: When you register or sign in, the workspace stores your name, email address, a salted scrypt password hash, and optional professional focus to maintain your account and verify access. Session state uses a strictly necessary HttpOnly, SameSite=Strict cookie containing an opaque token whose SHA-256 digest is validated for up to 12 hours.',
+        'Enquiries and internal notifications: Recorded enquiries store your selected horizon, category, optional structured context fields, and description, together with internal outbox/inbox status notifications. Please enter sample information only and omit third-party candidate records, financial details, property title documents, or birth details.',
+        'Append-only audit records: Account creation, session changes, profile edits, role changes, enquiry creation, status transitions, and note publication generate timestamped internal audit entries. Passwords, session tokens, enquiry descriptions, and birth inputs are excluded from audit logs.',
+        'Aggregate page counts: Optional page-view counts record only the normalized URL path and UTC calendar date, omitting IP addresses, cookies, search queries, and user identifiers.'
+      ]],
+      ['Transient calculations and browser storage', [
+        'Astrology D1 calculations: When the optional local Swiss Ephemeris engine is enabled, date, UTC time, and coordinate inputs are processed transiently in memory and by the local subprocess. Inputs and calculated charts are not saved to the database or application logs (though local OS process inspection can briefly observe subprocess arguments while a calculation runs).',
+        'Browser storage: Fashion shortlist selections, Real Estate diligence checklist progress, and page transition state stay strictly in ephemeral browser sessionStorage and are never transmitted to third parties. Your motion pause preference (tovenza:motion-paused) stays in persistent browser localStorage as an accessibility setting.'
+      ]],
+      ['Local processing, retention, and third parties', [
+        'No external analytics trackers, advertising networks, external messaging vendors, or payment processors are active. Financial integration is disabled in runtime configuration.',
+        'In ephemeral serverless deployments, local SQLite state resets across cold starts. Sessions expire automatically after 12 hours and are revoked on sign-out or role changes.'
+      ]],
+      ['Your rights under the DPDP Act, 2023', [
+        'You have the right to request a summary of your personal data, seek correction or erasure of personal data, withdraw consent, nominate a representative, and seek grievance redressal.',
+        'You can update your profile name and focus directly on your account page. Self-service account deletion is not available in this build; all formal Data Principal access, correction, and erasure requests are fulfilled via email at support.tovenza@gmail.com.'
+      ]]
+    ], '/terms', 'Read Terms of Use');
+}
+
+export function termsView() {
+  return legalArticle('Workspace Terms', 'Terms of Use.',
+    'By accessing or using the Tovenza workspace, you agree to these Terms of Use for this institutional validation environment rooted in India.',
+    [
+      ['Validation scope and no live services', [
+        'Tovenza is an institutional project in development. This workspace operates for validation and evaluation only.',
+        'There is no live e-commerce, payment collection, financial service, property brokerage or listing service, or guaranteed response SLA for recorded enquiries.'
+      ]],
+      ['Sample data and acceptable use', [
+        'Use sample information for accounts and enquiries, and choose a unique password of at least 12 characters. Do not submit confidential third-party personal data, financial credentials, or regulated documents.',
+        'You must not attempt automated scraping, credential stuffing, rate-limit evasion, unauthorized operator access, or disruption of the service.'
+      ]],
+      ['Horizon-specific disclaimers', [
+        'Recruitment and Career: Workflows and resource notes are informational templates only and do not constitute employment offers, placement commitments, or professional advice.',
+        'Astrology: When enabled, the D1 workspace provides a mathematical calculation using Sidereal Lahiri, Moshier, and whole sign houses without interpretation, timing predictions, or advisory claims.',
+        'Fashion: Listed items are editorial material studies only and are unavailable for purchase.',
+        'Real Estate: The diligence checklist is a browser-session research worksheet and does not constitute legal, title, regulatory, or investment advice.'
+      ]],
+      ['Intellectual property and open-source notices', [
+        'Tovenza brand assets, copy, and artwork remain the property of Tovenza. Bundled typefaces are used under the SIL Open Font License. Optional local Swiss Ephemeris calculation is subject to its upstream vendor license.'
+      ]],
+      ['Limitation of liability, governing law, and legal inquiries', [
+        'This workspace is provided on an "as is" validation basis without warranties of availability or fitness for a particular purpose. These Terms are governed by the laws of India.',
+        'For legal inquiries or questions regarding these Terms of Use, contact support.tovenza@gmail.com.'
+      ]]
+    ], '/workspace', 'Back to Workspace notice');
 }
 
 export function contactView(item, viewer, key) {

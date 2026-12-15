@@ -148,7 +148,10 @@ const searchPages = [
   ...careerResources.map((item) => ({ name: item.name, url: '/ventures/career/resources/' + item.slug, description: item.description, area: 'Career' })),
   ...products.map((item) => ({ name: item.name, url: '/ventures/fashion/collection/' + item.slug, description: 'Sample design study. ' + item.material + '. ' + item.note, area: 'Fashion' })),
   { name: 'Due diligence checklist', url: '/ventures/real-estate#checklist', description: 'Keep track of location, documentation, and the questions you want verified.', area: 'Real Estate' },
-  { name: 'Contact', url: '/contact', description: 'Record a general enquiry in the Tovenza workspace.', area: 'Institution' }
+  { name: 'Contact', url: '/contact', description: 'Record a general enquiry in the Tovenza workspace.', area: 'Institution' },
+  { name: 'Workspace notice', url: '/workspace', description: 'Scope of the local validation workspace and browser storage summary.', area: 'Institution' },
+  { name: 'Privacy Notice', url: '/privacy', description: 'DPDP-compliant local-processing privacy notice and Grievance Officer contact.', area: 'Institution' },
+  { name: 'Terms of Use', url: '/terms', description: 'Validation scope, acceptable use, and horizon disclaimers.', area: 'Institution' }
 ];
 
 export function search(query, area, published = []) {

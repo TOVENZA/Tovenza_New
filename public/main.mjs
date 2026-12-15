@@ -3,18 +3,22 @@ import { mountMotion } from './motion.mjs';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const handset = matchMedia('(max-width: 680px)');
 
-function recall(key, fallback) {
+function storageArea(scope) {
+  return scope === 'local' ? localStorage : sessionStorage;
+}
+
+function recall(key, fallback, scope = 'session') {
   try {
-    const stored = localStorage.getItem('tovenza:' + key);
+    const stored = storageArea(scope).getItem('tovenza:' + key);
     return stored === null ? fallback : JSON.parse(stored);
   } catch {
     return fallback;
   }
 }
 
-function remember(key, value) {
+function remember(key, value, scope = 'session') {
   try {
-    localStorage.setItem('tovenza:' + key, JSON.stringify(value));
+    storageArea(scope).setItem('tovenza:' + key, JSON.stringify(value));
   } catch {
     // The current page remains usable with storage disabled.
   }
@@ -108,7 +112,7 @@ if (tasks.length) {
   update();
 }
 
-let paused = recall('motion-paused', false) === true;
+let paused = recall('motion-paused', false, 'local') === true;
 const enabled = () => !reducedMotion.matches && !paused;
 const refreshMotion = mountMotion(enabled);
 const controls = [...document.querySelectorAll('[data-motion-control]')];
@@ -129,13 +133,13 @@ function syncMotion() {
 for (const trigger of controls) {
   trigger.addEventListener('click', () => {
     paused = !paused;
-    remember('motion-paused', paused);
+    remember('motion-paused', paused, 'local');
     syncMotion();
   });
 }
 reducedMotion.addEventListener('change', syncMotion);
 window.addEventListener('pageshow', () => {
-  paused = recall('motion-paused', paused) === true;
+  paused = recall('motion-paused', paused, 'local') === true;
   syncMotion();
 });
 
