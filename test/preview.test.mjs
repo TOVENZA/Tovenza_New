@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { previewRoute } from '../preview/routes.mjs';
+import { auditStates, publicAuditRoutes } from '../preview/design-audit.mjs';
 import { app } from '../src/server.mjs';
 import { createStore } from '../src/store.mjs';
 
@@ -65,4 +66,42 @@ test('the engineering dashboard is opt-in and preview submission requests are re
   const baseline = await start(t, null);
   assert.equal((await baseline('/engineering')).status, 404);
   assert.equal((await baseline('/foundations.html')).status, 404);
+});
+
+
+test('every visual audit route uses the white master or the shared editorial shell', async (t) => {
+  const get = await start(t, previewRoute);
+  for (const [path] of publicAuditRoutes) {
+    const response = await get(path);
+    const status = ['/register', '/sign-in'].includes(path) ? 403 : path === '/visual-audit-not-found' ? 404 : 200;
+    assert.equal(response.status, status, path);
+    const html = await response.text();
+    assert.match(html, /\/css\/tokens\.css|href="css\/tokens\.css/);
+    assert.match(html, /assets\/tovenza-logo\.svg/);
+    if (!['/', '/index.html', '/foundations.html'].includes(path)) {
+      assert.match(html, /href="\/css\/institution\.css"/);
+      assert.doesNotMatch(html, /class="emblem"/);
+    }
+    if (status === 403) {
+      assert.match(html, /name="email" type="email" disabled/);
+      assert.match(html, /name="password" type="password" disabled/);
+    }
+  }
+  for (const slug of Object.keys(auditStates)) {
+    const response = await get('/engineering/states/' + slug);
+    assert.equal(response.status, 200, slug);
+    assert.match(response.headers.get('content-security-policy'), /form-action 'none'/);
+    const html = await response.text();
+    assert.match(html, /href="\/css\/institution\.css"/);
+    assert.match(html, /Synthetic sample for the visual audit/);
+    assert.doesNotMatch(html, /Something went wrong/);
+  }
+  assert.equal((await get('/operations', { redirect: 'manual' })).status, 303);
+  assert.equal((await get('/account', { redirect: 'manual' })).status, 303);
+  assert.equal((await get('/engineering/states/account', { method: 'POST' })).status, 405);
+
+  const baseline = await start(t, null);
+  assert.equal((await baseline('/engineering/states/account')).status, 404);
+  const legacy = await (await baseline('/ventures')).text();
+  assert.doesNotMatch(legacy, /href="\/css\/institution\.css"/);
 });

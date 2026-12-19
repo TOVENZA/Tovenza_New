@@ -81,3 +81,5 @@ See [engineering controls and release evidence](CONTROLS.md) and [artwork prompt
 ## GOAT Vision editorial preview
 
 Run `npm run preview` for the white editorial site at [localhost:8001](http://localhost:8001/) and the local [engineering dashboard](http://localhost:8001/engineering). The preview runs on loopback with an in-memory store and rejects submission requests. Use `PREVIEW_PORT` to choose another free port. See [the engineering handover](preview/HANDOVER.md) for recovery and rollback.
+
+The [global design system](preview/DESIGN-SYSTEM.md) and [visual audit](http://localhost:8001/engineering/design) document the white editorial shell and its responsive route coverage.

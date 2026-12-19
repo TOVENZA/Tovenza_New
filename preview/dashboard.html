@@ -1,44 +1,21 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TOVENZA | Engineering progress</title>
-  <style>
-    :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #1c2220; background: #f8f8f4; }
-    body { max-width: 56rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem); }
-    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-    a { color: #225747; text-underline-offset: .18em; }
-    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; }
-    h1 { font-size: clamp(2.3rem, 7vw, 4.5rem); margin: 1.8rem 0 .4rem; }
-    h2 { font-size: 1.65rem; }
-    dl { margin: 0; }
-    dl > div { padding: .8rem 0; border-top: 1px solid #d7dcd7; }
-    dt { font-weight: 650; }
-    dd { margin: .2rem 0 0; }
-    .pass { color: #225747; }
-    .pending { color: #794500; }
-    code { overflow-wrap: anywhere; }
-  </style>
-</head>
-<body>
-  <nav aria-label="Preview">
-    <a href="/">Homepage</a><a href="/foundations.html">Foundations</a><a href="/ventures">Five Horizons</a>
-  </nav>
-  <main>
+<section class="shell standalone">
     <h1>Engineering progress</h1>
-    <p>GOAT Vision · Execution Order 001 · Local read-only preview</p>
+    <p>GOAT Vision · Execution Orders 001 and 002-A · Local read-only preview</p>
     <h2>Build evidence</h2>
-    <dl>
-      <div><dt class="pass">PASS · Source recovery</dt><dd>Both archives were extracted into clean temporary directories. The restored trees matched the source manifests for 16 Desktop files and 15 visual-master files.</dd></div>
-      <div><dt class="pass">PASS · Application baseline</dt><dd><code>development/goat-master-build</code> starts at <code>98a84dc8ee99d87aab14f70da451b81f925180a6</code>.</dd></div>
-      <div><dt class="pass">PASS · Application tests</dt><dd>13 passed, 0 failed, 1 skipped on Node 26.14.0. The optional ephemeris test requires the local engine.</dd></div>
-      <div><dt class="pass">PASS · Browser checks</dt><dd>Desktop WebGL hero, 390 px layout, both dialog keyboard loops and focus restoration, Five Horizons routing, career filtering, and static hand plus navigation with scripts blocked were verified.</dd></div>
-      <div><dt class="pass">PASS · Port 8000</dt><dd>Both pages, the effects script and the hand texture still match the original response bytes. Both source directories still match their backup manifests.</dd></div>
-      <div><dt class="pending">PENDING · Device and rendering matrix</dt><dd>Physical touch, Safari, OS reduced-motion switching, and live WebGL context recovery still need checks.</dd></div>
-      <div><dt class="pending">PENDING · Real signup</dt><dd>Signup and account creation are disabled in this preview. Durable storage, server-side validation and abuse controls are required before enabling them.</dd></div>
-      <div><dt class="pending">PENDING · Hosting eligibility</dt><dd>Vercel Hobby is limited to personal, non-commercial use. Confirm the existing project plan and eligible zero-additional-cost hosting before preparing a release.</dd></div>
+    <dl class="dashboard-state">
+      <div><dt>PASS · Source recovery</dt><dd>Both archives were extracted into clean temporary directories. The restored trees matched the source manifests for 16 Desktop files and 15 visual-master files.</dd></div>
+      <div><dt>PASS · Application baseline</dt><dd><code>development/goat-master-build</code> starts at <code>98a84dc8ee99d87aab14f70da451b81f925180a6</code>.</dd></div>
+      <div><dt>PASS · Application tests</dt><dd>14 passed, 0 failed, 1 skipped on Node 26.14.0. The optional ephemeris test requires the local engine.</dd></div>
+      <div><dt>PASS · Browser checks</dt><dd>Desktop WebGL hero, 390 px layout, both dialog keyboard loops and focus restoration, Five Horizons routing, career filtering, and static hand plus navigation with scripts blocked were verified.</dd></div>
+      <div><dt>PASS · Port 8000</dt><dd>Both pages, the effects script and the hand texture still match the original response bytes. Both source directories still match their backup manifests.</dd></div>
+      <div><dt>PENDING · Device and rendering matrix</dt><dd>Physical touch, Safari, OS reduced-motion switching, and live WebGL context recovery still need checks.</dd></div>
+      <div><dt>PENDING · Real signup</dt><dd>Signup and account creation are disabled in this preview. Durable storage, server-side validation and abuse controls are required before enabling them.</dd></div>
+      <div><dt>PENDING · Hosting eligibility</dt><dd>Vercel Hobby is limited to personal, non-commercial use. Confirm the existing project plan and eligible zero-additional-cost hosting before preparing a release.</dd></div>
     </dl>
-  </main>
-</body>
-</html>
+    <section class="special-section" aria-labelledby="global-design">
+      <h2 id="global-design">Global Design Consistency</h2>
+      <p><strong>PASS · Isolated visual audit.</strong> 44 routes and states reviewed at desktop and mobile widths. Compact-phone and tablet checks found no page-level horizontal overflow.</p>
+      <p>Protected account and operations views and diagnostics results were reviewed with synthetic samples. Physical-device, Safari and OS reduced-motion checks remain open.</p>
+      <p><a class="underlink" href="/engineering/design">Visual audit and sample views</a></p>
+    </section>
+</section>

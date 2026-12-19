@@ -179,7 +179,7 @@ export function app({
       if (req.url?.startsWith('/api/')) {
         return send(req, res, status, JSON.stringify({ error: detail }), 'application/json; charset=utf-8');
       }
-      send(req, res, status, page({ path: '/error', title: 'Request status', body: errorView(status, detail, error.back, error.backText) }));
+      send(req, res, status, page({ path: '/error', title: 'Request status', editorial: Boolean(localPreview), body: errorView(status, detail, error.back, error.backText ?? (localPreview ? 'Return home' : undefined)) }));
     });
   });
   server.once('close', () => { if (delivery) clearInterval(delivery); });
@@ -209,7 +209,7 @@ export function app({
       if (analytics && visible && status === 200 && req.method === 'GET') {
         try { store.countPage(path); } catch { logger('page count write failed'); }
       }
-      send(req, res, status, page({ path, title, viewer, body, origin, index: index && (indexable.includes(path) || options.published), ...options }));
+      send(req, res, status, page({ path, title, viewer, body, origin, editorial: Boolean(localPreview), index: index && (indexable.includes(path) || options.published), ...options }));
     };
     const json = (body) => send(req, res, 200, JSON.stringify(body), 'application/json; charset=utf-8');
     const invalid = (message, href, title) => { throw new RequestError(400, message, href, title); };

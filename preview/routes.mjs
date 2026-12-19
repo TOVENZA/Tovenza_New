@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { authView, errorView, page } from '../src/views.mjs';
+import { auditIndex, auditStates } from './design-audit.mjs';
 
 const editorial = new URL('./editorial/', import.meta.url);
 const dashboard = new URL('./dashboard.html', import.meta.url);
@@ -29,21 +31,35 @@ export async function previewRoute(req, res, path, origin) {
 
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
-  if (['/register', '/sign-in'].includes(path)) {
-    const body = 'Accounts are unavailable in this read-only preview.';
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
-    res.end(req.method === 'HEAD' ? undefined : body);
+  function html(title, body, status = 200) {
+    const content = page({ path, title, body, editorial: true });
+    res.writeHead(status, { 'Content-Type': mime.html, 'Content-Length': Buffer.byteLength(content) });
+    res.end(req.method === 'HEAD' ? undefined : content);
     return true;
   }
 
-  const isDashboard = path === '/engineering';
+  if (path === '/engineering') return html('Engineering progress', await readFile(dashboard, 'utf8'));
+  if (path === '/engineering/design') return html('Global Design Consistency', auditIndex());
+  if (path.startsWith('/engineering/states/')) {
+    const slug = path.slice('/engineering/states/'.length);
+    if (!Object.hasOwn(auditStates, slug)) return html('Page not found', errorView(404, 'This visual audit sample is unavailable.', '/engineering/design', 'Back to the visual audit'), 404);
+    const [title, view] = auditStates[slug];
+    res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy').replace("form-action 'self'", "form-action 'none'"));
+    return html(title, '<p class="preview-note small">Synthetic sample for the visual audit. Submissions are disabled.</p>' + view());
+  }
+
+  if (path === '/register' || path === '/sign-in') {
+    const register = path === '/register';
+    return html(register ? 'Create an account' : 'Sign In', authView(register, '/account', '', {}, true), 403);
+  }
+
   const file = pages.get(path) || (
     /^\/(?:effects\.(?:js|css)|css\/[a-z-]+\.css|js\/[a-z-]+\.js|assets\/[a-z-]+\.(?:png|svg))$/.test(path)
       ? path.slice(1)
       : null
   );
-  if (!file && !isDashboard) return false;
-  const body = await readFile(isDashboard ? dashboard : new URL(file, editorial)).catch((error) => {
+  if (!file) return false;
+  const body = await readFile(new URL(file, editorial)).catch((error) => {
     if (error.code === 'ENOENT') return null;
     throw error;
   });
@@ -57,9 +73,7 @@ export async function previewRoute(req, res, path, origin) {
       "base-uri 'none'", "form-action 'none'", "object-src 'none'"
     ].join('; '));
   }
-  if (isDashboard) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
-
-  const type = isDashboard ? mime.html : mime[file.split('.').at(-1)];
+  const type = mime[file.split('.').at(-1)];
   res.writeHead(200, { 'Content-Type': type, 'Content-Length': body.byteLength });
   res.end(req.method === 'HEAD' ? undefined : body);
   return true;

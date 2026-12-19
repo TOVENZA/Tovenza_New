@@ -7,7 +7,10 @@ export const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char
 })[char]);
 
 const baseDescription = 'Tovenza is a founder-led institutional vision rooted in India. Beyond Business. Built to Endure.';
-const brand = (className = '') => `<a class="brand ${className}" href="/" aria-label="Tovenza home"><span class="emblem" aria-hidden="true"><i></i></span><span>TOVENZA</span></a>`;
+const legacyBrand = (className = '') => `<a class="brand ${className}" href="/" aria-label="Tovenza home"><span class="emblem" aria-hidden="true"><i></i></span><span>TOVENZA</span></a>`;
+const brand = (editorial) => editorial
+  ? '<a class="brand" href="/" aria-label="Tovenza home"><img src="/assets/tovenza-logo.svg" alt="" width="132" height="28"></a>'
+  : legacyBrand();
 const button = (text, href, variant = '') => `<a class="button ${variant}" href="${esc(href)}">${esc(text)}</a>`;
 const eyebrow = (text) => `<p class="eyebrow">${esc(text)}</p>`;
 const navLink = (href, text, active) => `<a href="${href}"${active ? ' aria-current="page"' : ''}>${text}</a>`;
@@ -15,11 +18,11 @@ const date = (value) => esc(String(value || '').slice(0, 10));
 const status = (value) => `<span class="status status--${esc(value)}">${esc(labels[value])}</span>`;
 const motionControl = () => '<button class="motion-toggle" type="button" data-motion-control hidden><span class="motion-symbol" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>';
 
-function header(path, viewer, aperture) {
+function header(path, viewer, aperture, editorial) {
   const account = viewer ? '/account' : '/sign-in';
   return `<header class="site-head ${aperture ? 'site-head--aperture' : ''}">
   <div class="head-inner">
-    ${brand()}
+    ${brand(editorial)}
     ${aperture ? '' : `<nav class="nav" id="navigation" aria-label="Main">
       ${navLink('/institution', 'Institution', path === '/institution')}
       ${navLink('/ventures', 'Ventures', path.startsWith('/ventures'))}
@@ -30,25 +33,28 @@ function header(path, viewer, aperture) {
   </div></header>`;
 }
 
-function footer() {
+function footer(editorial) {
   return `<footer class="site-foot"><div class="shell foot-inner">
-    <div>${brand()}<p>Beyond Business. Built to Endure.</p></div>
+    <div>${brand(editorial)}<p>Beyond Business. Built to Endure.</p></div>
     <nav aria-label="Footer"><a href="/institution">Institution</a><a href="/ventures">Ventures</a><a href="/contact">Contact</a><a href="/workspace">Workspace notice</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
     <div class="foot-settings"><p class="eyebrow">Rooted in India</p><p class="small"><a class="underlink" href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a></p>${motionControl()}</div>
   </div></footer>`;
 }
 
-export function page({ path, title, description = baseDescription, viewer, body, origin = '', index = false, aperture = false, extraScript = '' }) {
+export function page({ path, title, description = baseDescription, viewer, body, origin = '', index = false, aperture = false, extraScript = '', editorial = false }) {
   const fullTitle = title ? `${title} · Tovenza` : 'Tovenza · Beyond Business. Built to Endure.';
   return `<!doctype html>
-<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080909">
+<html lang="en-IN"${editorial ? ' class="editorial"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="${editorial ? '#FAFAFA' : '#080909'}">
 <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}">
 <meta name="robots" content="${index ? 'index,follow' : 'noindex,nofollow'}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta name="twitter:card" content="summary_large_image">
 ${origin && index ? `<link rel="canonical" href="${esc(origin + path)}"><meta property="og:url" content="${esc(origin + path)}"><meta property="og:image" content="${esc(origin)}/media/aperture.jpg">` : ''}
 <link rel="stylesheet" href="/style.css?v=${release.version}">
+${editorial ? `<link rel="icon" type="image/svg+xml" href="/assets/tovenza-icon.svg">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/institution.css">` : ''}
 ${aperture ? `<link rel="stylesheet" href="/story.css?v=${release.version}">
 <link rel="preload" href="/media/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>` : ''}
 <script type="module" src="/main.mjs?v=${release.version}" blocking="render"></script>
@@ -56,9 +62,9 @@ ${extraScript ? `<script type="module" src="${esc(extraScript)}"></script>` : ''
 </head>
 <body class="${aperture ? 'aperture-page' : 'interior-page'}">
 <a class="skip" href="#main">Skip to content</a>
-${header(path, viewer, aperture)}
+${header(path, viewer, aperture, editorial)}
 <main id="main" tabindex="-1">${body}</main>
-${footer()}
+${footer(editorial)}
 </body></html>`;
 }
 
@@ -339,20 +345,21 @@ export function searchView(query, area, found, started) {
   </section>`;
 }
 
-export function authView(register, next, error = '', values = {}) {
+export function authView(register, next, error = '', values = {}, readOnly = false) {
   const title = register ? 'Create an account' : 'Sign In';
   const action = register ? '/register' : '/sign-in';
   const alternate = register ? '/sign-in' : '/register';
   return `<section class="shell narrow standalone auth-area">${eyebrow('Tovenza workspace')}<h1>${title}</h1>
     <p class="lede">Manage your profile and track enquiries in the local validation workspace.</p>
     ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
+    ${readOnly ? '<p class="editorial-panel">Accounts are unavailable in this read-only preview.</p>' : ''}
     <form action="${action}" method="post" class="stack-form">
       <input type="hidden" name="next" value="${esc(next)}">
-      ${register ? `<label>Name <input name="name" required maxlength="80" autocomplete="name" value="${esc(values.name)}"></label>` : ''}
-      <label>Email <input name="email" type="email" required maxlength="254" autocomplete="username" value="${esc(values.email)}"></label>
-      <label>Password <input name="password" type="password" required maxlength="128" ${register ? 'minlength="12"' : ''} autocomplete="${register ? 'new-password' : 'current-password'}"></label>
-      ${register ? '<p class="small">Use a unique test password of at least 12 characters. This workspace does not verify email ownership.</p>' : ''}
-      <button type="submit" class="button">${title}</button>
+      ${register ? `<label>Name <input name="name" ${readOnly ? 'disabled' : 'required'} maxlength="80" autocomplete="name" value="${esc(values.name)}"></label>` : ''}
+      <label>Email <input name="email" type="email" ${readOnly ? 'disabled' : 'required'} maxlength="254" autocomplete="username" value="${esc(values.email)}"></label>
+      <label>Password <input name="password" type="password" ${readOnly ? 'disabled' : 'required'} maxlength="128" ${register ? 'minlength="12"' : ''} autocomplete="${register ? 'new-password' : 'current-password'}"></label>
+      ${register && !readOnly ? '<p class="small">Use a unique test password of at least 12 characters. This workspace does not verify email ownership.</p>' : ''}
+      <button type="submit" class="button"${readOnly ? ' disabled' : ''}>${title}</button>
     </form>
     <p class="small"><a class="underlink" href="${alternate}?next=${encodeURIComponent(next)}">${register ? 'Sign in to an existing account' : 'Create a workspace account'}</a></p>
   </section>`;
