@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { previewRoute } from '../preview/routes.mjs';
 import { auditStates, publicAuditRoutes } from '../preview/design-audit.mjs';
+import { horizonRoutes } from '../preview/horizons.mjs';
 import { app } from '../src/server.mjs';
 import { createStore } from '../src/store.mjs';
 
@@ -19,25 +20,25 @@ async function start(t, preview) {
   return (path, options) => fetch(`http://127.0.0.1:${server.address().port}${path}`, options);
 }
 
-test('the opt-in editorial preview exposes the original assets and existing venture routes', async (t) => {
+test('the opt-in editorial preview exposes the original assets and the approved Horizon routes', async (t) => {
   const get = await start(t, previewRoute);
   const home = await get('/');
   assert.match(home.headers.get('content-security-policy'), /form-action 'none'/);
   assert.equal(home.headers.get('x-robots-tag'), 'noindex, nofollow');
   const html = await home.text();
   assert.match(html, /id="glass-canvas"/);
-  assert.match(html, /id="bg-fallback"[^>]*><img src="\.\/assets\/hand-mask\.png"/);
-  assert.match(html, /href="foundations\.html"/);
+  assert.match(html, /id="bg-fallback"[^>]*><img src="\/assets\/hand-mask\.png"/);
+  assert.match(html, /href="\/foundations\.html"/);
   assert.doesNotMatch(html, /<form|You're on the list/);
   const foundations = await (await get('/foundations.html')).text();
-  assert.match(foundations, /href="\/ventures"><span>Five Horizons/);
+  assert.match(foundations, /href="\/ventures"><span>Horizons/);
   assert.match(foundations, /Signup is unavailable in this preview/);
   assert.doesNotMatch(foundations, /<form|#horizons/);
-  for (const name of ['career', 'recruitment', 'astrology', 'fashion', 'real-estate']) {
+  for (const name of ['career', 'astrology', 'learning-and-business']) {
     assert.ok(html.includes(`href="/ventures/${name}"`));
     assert.equal((await get('/ventures/' + name, { method: 'HEAD' })).status, 200);
   }
-  const career = await get('/ventures/career?topic=Positioning');
+  const career = await get('/ventures/career/workspace?topic=Positioning');
   assert.match(career.headers.get('content-security-policy'), /form-action 'self'/);
   assert.match(await career.text(), /Rewrite your profile around evidence/);
   for (const [path, mime] of [
@@ -78,7 +79,7 @@ test('every visual audit route uses the white master or the shared editorial she
     const html = await response.text();
     assert.match(html, /\/css\/tokens\.css|href="css\/tokens\.css/);
     assert.match(html, /assets\/tovenza-logo\.svg/);
-    if (!['/', '/index.html', '/foundations.html'].includes(path)) {
+    if (!['/', '/index.html', '/foundations.html'].includes(path) && !horizonRoutes.has(path)) {
       assert.match(html, /href="\/css\/institution\.css"/);
       assert.doesNotMatch(html, /class="emblem"/);
     }
@@ -104,4 +105,38 @@ test('every visual audit route uses the white master or the shared editorial she
   assert.equal((await baseline('/engineering/states/account')).status, 404);
   const legacy = await (await baseline('/ventures')).text();
   assert.doesNotMatch(legacy, /href="\/css\/institution\.css"/);
+});
+
+
+test('the three approved Horizons reuse the exact homepage hero structure and isolate legacy offerings', async (t) => {
+  const get = await start(t, previewRoute);
+  const home = await (await get('/')).text();
+  const hero = (html) => html.match(/<header class="hero">[\s\S]*?<\/header>/)?.[0]
+    .replace(/<h1 class="wordmark"[^>]*>/, '<h1 class="wordmark">')
+    .replace(/(<p class="tagline">)[^<]*/, '$1')
+    .replace(/(<a class="noise-pill-btn explore-tab")[^>]+>/, '$1>');
+  const approved = ['/ventures/career', '/ventures/astrology', '/ventures/learning-and-business'];
+  assert.deepEqual([...horizonRoutes.keys()], approved);
+  const directory = await (await get('/ventures')).text();
+  assert.deepEqual([...directory.matchAll(/href="(\/ventures\/[a-z-]+)"/g)].map((match) => match[1]), approved);
+
+  for (const path of approved) {
+    const landing = await (await get(path)).text();
+    assert.equal(hero(landing), hero(home), path);
+    for (const asset of ['/assets/hand-mask.png', '/js/home.js', '/js/motion.js', '/effects.js']) {
+      assert.ok(landing.includes(asset), path + ' ' + asset);
+    }
+    assert.match(landing, /id="glass-canvas"/);
+    assert.equal((landing.match(/class="section"/g) || []).length, 3);
+  }
+  for (const path of ['/ventures/recruitment', '/ventures/fashion', '/ventures/fashion/collection/column-coat', '/ventures/real-estate']) {
+    assert.equal((await get(path)).status, 404, path);
+  }
+  const { results } = await (await get('/api/search')).json();
+  for (const path of approved) assert.ok(results.some(({ url }) => url === path));
+  assert.ok(results.every(({ area }) => ['Institution', 'Career', 'Astrology', 'Learning & Business'].includes(area)));
+  for (const path of ['/institution', '/workspace', '/privacy', '/terms', '/search', '/engineering/design']) {
+    const html = await (await get(path)).text();
+    assert.doesNotMatch(html, /recruitment|fashion shortlist|real estate diligence|\/ventures\/(recruitment|fashion|real-estate)/i, path);
+  }
 });

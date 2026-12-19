@@ -1,4 +1,4 @@
-import { careerResources, diligence, findTopic, foundations, horizons, horizonBySlug, labels, products, statuses, transitions } from './content.mjs';
+import { approvedHorizons, careerResources, diligence, findTopic, foundations, horizons, horizonBySlug, labels, products, statuses, transitions } from './content.mjs';
 import { payments } from './integrations.mjs';
 import release from '../package.json' with { type: 'json' };
 
@@ -25,7 +25,7 @@ function header(path, viewer, aperture, editorial) {
     ${brand(editorial)}
     ${aperture ? '' : `<nav class="nav" id="navigation" aria-label="Main">
       ${navLink('/institution', 'Institution', path === '/institution')}
-      ${navLink('/ventures', 'Ventures', path.startsWith('/ventures'))}
+      ${navLink('/ventures', editorial ? 'Horizons' : 'Ventures', path.startsWith('/ventures'))}
       ${navLink('/search', 'Search', path === '/search')}
       ${navLink('/contact', 'Contact', path === '/contact')}
     </nav><button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu</button>`}
@@ -36,7 +36,7 @@ function header(path, viewer, aperture, editorial) {
 function footer(editorial) {
   return `<footer class="site-foot"><div class="shell foot-inner">
     <div>${brand(editorial)}<p>Beyond Business. Built to Endure.</p></div>
-    <nav aria-label="Footer"><a href="/institution">Institution</a><a href="/ventures">Ventures</a><a href="/contact">Contact</a><a href="/workspace">Workspace notice</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <nav aria-label="Footer"><a href="/institution">Institution</a><a href="/ventures">${editorial ? 'Horizons' : 'Ventures'}</a><a href="/contact">Contact</a><a href="/workspace">Workspace notice</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
     <div class="foot-settings"><p class="eyebrow">Rooted in India</p><p class="small"><a class="underlink" href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a></p>${motionControl()}</div>
   </div></footer>`;
 }
@@ -127,7 +127,7 @@ export function apertureView() {
   </section></div>`;
 }
 
-export function institutionView() {
+export function institutionView(editorial = false) {
   const stations = foundations.map((item) => `<li><a href="#${item.slug}"><span>${item.numeral}</span>${item.name}</a></li>`).join('');
   return `<section class="shell inner-hero institution-hero">
     <div class="intro" data-intro>
@@ -158,11 +158,11 @@ export function institutionView() {
         <p class="lede">The foundations inform what you can explore and do in the Tovenza workspace today.</p>
       </header>
       <ul class="practice-list">
-        <li data-reveal><a href="/ventures"><strong>Five working horizons</strong><span>Explore the five areas of work and their individual tools.</span></a></li>
+        <li data-reveal><a href="/ventures"><strong>${editorial ? 'Three Horizons' : 'Five working horizons'}</strong><span>${editorial ? 'Career, Astrology, and Learning &amp; Business.' : 'Explore the five areas of work and their individual tools.'}</span></a></li>
         <li data-reveal><a href="/account"><strong>Enquiry tracking</strong><span>Follow your requests and status updates from your account.</span></a></li>
         <li data-reveal><a href="/workspace"><strong>Workspace scope</strong><span>See what this build supports and how workspace data is handled.</span></a></li>
       </ul>
-      ${button('Explore Ventures', '/ventures', 'button--outline')}
+      ${button(editorial ? 'Explore Horizons' : 'Explore Ventures', '/ventures', 'button--outline')}
     </div>
   </section>`;
 }
@@ -204,12 +204,12 @@ function enquiryForm(item, viewer, key) {
   </section>`;
 }
 
-function careerContent(query) {
+function careerContent(query, workspace) {
   const topic = query.get('topic') || '';
   const resources = careerResources.filter((item) => !topic || item.topic === topic);
   return `<section class="special-section" aria-labelledby="resources-heading" id="resources">
     <h2 id="resources-heading">Career resources</h2>
-    <form class="inline-form" action="/ventures/career#resources"><label>Topic <select name="topic">
+    <form class="inline-form" action="/ventures/career${workspace ? '/workspace' : ''}#resources"><label>Topic <select name="topic">
       ${options(['', ...careerResources.map((item) => item.topic)], topic, (value) => value || 'All topics')}</select></label>
       <button class="button button--outline" type="submit">Apply filter</button>
     </form>
@@ -252,9 +252,9 @@ function propertyContent() {
   </section>`;
 }
 
-export function horizonView(item, query, viewer, key, calculationAvailable) {
+export function horizonView(item, query, viewer, key, calculationAvailable, workspace = false) {
   const special = {
-    career: () => careerContent(query),
+    career: () => careerContent(query, workspace),
     astrology: () => `<section class="special-section"><h2>D1 chart workspace</h2>
       <p>${calculationAvailable ? 'Calculate a sidereal D1 chart and view the positions used to build it.' : 'Calculation is unavailable in this workspace until a verified local ephemeris is configured.'}</p>
       ${calculationAvailable ? button('Open the chart workspace', '/ventures/astrology/chart', 'button--outline') : ''}</section>`,
@@ -263,7 +263,7 @@ export function horizonView(item, query, viewer, key, calculationAvailable) {
   }[item.slug];
   return `<section class="horizon horizon--${item.slug}">
     <div class="shell inner-hero horizon-hero">
-      <div class="intro" data-intro><a class="underlink crumb" href="/ventures">Tovenza Ventures</a>
+      <div class="intro" data-intro><a class="underlink crumb" href="${workspace ? '/ventures/' + item.slug : '/ventures'}">${workspace ? esc(item.name) : 'Tovenza Ventures'}</a>
         ${eyebrow(item.name)}<h1>${esc(item.headline)}</h1><p class="lede">${esc(item.summary)}</p>
         ${button('Explore the workflow', '#approach', 'button--outline')}
       </div>
@@ -275,7 +275,7 @@ export function horizonView(item, query, viewer, key, calculationAvailable) {
     <ol class="workflow-steps">${item.sections.map(([title, description], index) => `<li data-reveal><span class="step-no">0${index + 1}</span><div><h3>${esc(title)}</h3><p>${esc(description)}</p></div></li>`).join('')}</ol>
     ${special ? special() : ''}
     ${enquiryForm(item, viewer, key)}
-    <a class="underlink" href="/ventures">All five horizons</a>
+    <a class="underlink" href="/ventures">${workspace ? 'All Horizons' : 'All five horizons'}</a>
   </section>`;
 }
 
@@ -332,16 +332,16 @@ export function options(values, selected, label = (value) => value) {
   return values.map((value) => `<option value="${esc(value)}"${value === selected ? ' selected' : ''}>${esc(label(value))}</option>`).join('');
 }
 
-export function searchView(query, area, found, started) {
+export function searchView(query, area, found, started, editorial = false) {
   return `<section class="shell narrow standalone">${eyebrow('Discover Tovenza')}<h1>Search</h1>
     <form action="/search" class="inline-form search-form">
       <label>Search pages and resources <input name="q" type="search" maxlength="100" value="${esc(query)}"></label>
-      <label>Area <select name="area">${options(['', 'Institution', ...horizons.map((item) => item.name)], area, (value) => value || 'All areas')}</select></label>
+      <label>Area <select name="area">${options(['', 'Institution', ...(editorial ? approvedHorizons : horizons).map((item) => item.name)], area, (value) => value || 'All areas')}</select></label>
       <button class="button" type="submit">Search</button>
     </form>
     ${started ? `<p role="status" class="small">${found.length ? `${found.length} ${found.length === 1 ? 'result' : 'results'}` : 'No pages match your search.'}</p>
       <ul class="link-list">${found.map((item) => `<li><a href="${esc(item.url)}"><span class="eyebrow">${esc(item.area)}</span><strong>${esc(item.name)}</strong><span>${esc(item.description)}</span></a></li>`).join('')}</ul>` :
-      '<p>Search the institution, the five horizons, and their public resources.</p>'}
+      '<p>Search the institution, the Horizons, and their public resources.</p>'}
   </section>`;
 }
 
@@ -385,7 +385,7 @@ export function accountView(viewer, enquiries, notifications, saved) {
       </section>
     </div>
     <section class="special-section"><h2>Enquiries</h2>
-      ${enquiries.length ? enquiryList(enquiries, '/account/enquiries/') : '<p>No enquiries recorded. <a class="underlink" href="/ventures">Explore the five horizons</a></p>'}
+      ${enquiries.length ? enquiryList(enquiries, '/account/enquiries/') : '<p>No enquiries recorded. <a class="underlink" href="/ventures">Explore the Horizons</a></p>'}
     </section>
   </section>`;
 }
@@ -420,13 +420,14 @@ export function enquiryView(item, operator, message = '') {
   </article>`;
 }
 
-export function operationsView(queue, domain, selectedStatus, notes, events, counts, analytics) {
+export function operationsView(queue, domain, selectedStatus, notes, events, counts, analytics, editorial = false) {
+  const availableHorizons = editorial ? approvedHorizons : horizons;
   return `<section class="shell standalone operations">
     ${eyebrow('Operator access')}<h1>Operations</h1>
     <nav class="section-nav" aria-label="Operations sections"><a href="#queue">Enquiries</a><a href="#notes">Content</a><a href="#evidence">Audit evidence</a></nav>
     <section id="queue" class="special-section"><h2>Enquiry queue</h2>
       <form action="/operations#queue" class="inline-form">
-        <label>Horizon <select name="domain">${options(['', 'general', ...horizons.map((item) => item.slug)], domain, (value) => (findTopic(value)?.name || 'All horizons'))}</select></label>
+        <label>Horizon <select name="domain">${options(['', 'general', ...availableHorizons.map((item) => item.slug)], domain, (value) => (availableHorizons.find(({ slug }) => slug === value)?.name || findTopic(value)?.name || 'All horizons'))}</select></label>
         <label>Status <select name="status">${options(['', ...statuses], selectedStatus, (value) => labels[value] || 'All statuses')}</select></label>
         <button class="button" type="submit">Apply filters</button>
       </form>
@@ -462,7 +463,11 @@ export function noteForm(note, creating) {
   </section>`;
 }
 
-export function workspaceView() {
+export function workspaceView(editorial = false) {
+  if (editorial) return readingView('Workspace notice', 'A local institutional workspace.', [
+    'This read-only preview covers Career, Astrology, and Learning & Business.',
+    'Account creation and submissions are disabled. The engineering dashboard uses synthetic records for review.'
+  ], '/privacy', 'Read Privacy Notice');
   return readingView('Workspace notice', 'A local institutional workspace.', [
     'Tovenza is an institutional project in development. Use sample information to validate the workspace.',
     'Accounts, profiles, enquiries, and internal notifications are stored locally. Aggregate page counts omit account identifiers, search terms, and IP addresses. Saved design studies and checklist selections stay in browser session storage for this session, while your motion preference stays in local browser storage on this device.',
@@ -474,7 +479,7 @@ function legalArticle(kicker, title, intro, sections, backHref, backText) {
   return `<article class="shell narrow standalone">${eyebrow(kicker)}<h1>${esc(title)}</h1><p class="reading">${esc(intro)}</p>${sections.map(([heading, paragraphs]) => `<section class="special-section"><h2>${esc(heading)}</h2>${paragraphs.map((text) => `<p class="reading">${esc(text)}</p>`).join('')}</section>`).join('')}${button(backText, backHref, 'button--outline')}</article>`;
 }
 
-export function privacyView() {
+export function privacyView(editorial = false) {
   return legalArticle('DPDP Privacy Notice', 'Local-processing privacy notice.',
     'Tovenza is a founder-led institutional workspace rooted in India. This notice describes how personal data is processed under the Digital Personal Data Protection Act, 2023 (DPDP Act) in this local validation and hosted preview environment.',
     [
@@ -490,7 +495,9 @@ export function privacyView() {
       ]],
       ['Transient calculations and browser storage', [
         'Astrology D1 calculations: When the optional local Swiss Ephemeris engine is enabled, date, UTC time, and coordinate inputs are processed transiently in memory and by the local subprocess. Inputs and calculated charts are not saved to the database or application logs (though local OS process inspection can briefly observe subprocess arguments while a calculation runs).',
-        'Browser storage: Fashion shortlist selections, Real Estate diligence checklist progress, and page transition state stay strictly in ephemeral browser sessionStorage and are never transmitted to third parties. Your motion pause preference (tovenza:motion-paused) stays in persistent browser localStorage as an accessibility setting.'
+        editorial
+          ? 'Browser storage: Your motion pause preference stays in persistent browser localStorage as an accessibility setting.'
+          : 'Browser storage: Fashion shortlist selections, Real Estate diligence checklist progress, and page transition state stay strictly in ephemeral browser sessionStorage and are never transmitted to third parties. Your motion pause preference (tovenza:motion-paused) stays in persistent browser localStorage as an accessibility setting.'
       ]],
       ['Local processing, retention, and third parties', [
         'No external analytics trackers, advertising networks, external messaging vendors, or payment processors are active. Financial integration is disabled in runtime configuration.',
@@ -503,7 +510,7 @@ export function privacyView() {
     ], '/terms', 'Read Terms of Use');
 }
 
-export function termsView() {
+export function termsView(editorial = false) {
   return legalArticle('Workspace Terms', 'Terms of Use.',
     'By accessing or using the Tovenza workspace, you agree to these Terms of Use for this institutional validation environment rooted in India.',
     [
@@ -516,10 +523,12 @@ export function termsView() {
         'You must not attempt automated scraping, credential stuffing, rate-limit evasion, unauthorized operator access, or disruption of the service.'
       ]],
       ['Horizon-specific disclaimers', [
-        'Recruitment and Career: Workflows and resource notes are informational templates only and do not constitute employment offers, placement commitments, or professional advice.',
+        `${editorial ? 'Career' : 'Recruitment and Career'}: Workflows and resource notes are informational templates only and do not constitute employment offers, placement commitments, or professional advice.`,
         'Astrology: When enabled, the D1 workspace provides a mathematical calculation using Sidereal Lahiri, Moshier, and whole sign houses without interpretation, timing predictions, or advisory claims.',
-        'Fashion: Listed items are editorial material studies only and are unavailable for purchase.',
+        ...(!editorial ? [
+          'Fashion: Listed items are editorial material studies only and are unavailable for purchase.',
         'Real Estate: The diligence checklist is a browser-session research worksheet and does not constitute legal, title, regulatory, or investment advice.'
+        ] : [])
       ]],
       ['Intellectual property and open-source notices', [
         'Tovenza brand assets, copy, and artwork remain the property of Tovenza. Bundled typefaces are used under the SIL Open Font License. Optional local Swiss Ephemeris calculation is subject to its upstream vendor license.'

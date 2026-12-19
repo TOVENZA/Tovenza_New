@@ -5,8 +5,8 @@
     <dl class="dashboard-state">
       <div><dt>PASS · Source recovery</dt><dd>Both archives were extracted into clean temporary directories. The restored trees matched the source manifests for 16 Desktop files and 15 visual-master files.</dd></div>
       <div><dt>PASS · Application baseline</dt><dd><code>development/goat-master-build</code> starts at <code>98a84dc8ee99d87aab14f70da451b81f925180a6</code>.</dd></div>
-      <div><dt>PASS · Application tests</dt><dd>14 passed, 0 failed, 1 skipped on Node 26.14.0. The optional ephemeris test requires the local engine.</dd></div>
-      <div><dt>PASS · Browser checks</dt><dd>Desktop WebGL hero, 390 px layout, both dialog keyboard loops and focus restoration, Five Horizons routing, career filtering, and static hand plus navigation with scripts blocked were verified.</dd></div>
+      <div><dt>PASS · Application tests</dt><dd>15 passed, 0 failed, 1 skipped on Node 26.14.0. The optional ephemeris test requires the local engine.</dd></div>
+      <div><dt>PASS · Browser checks</dt><dd>Desktop WebGL hero, 390 px layout, both dialog keyboard loops and focus restoration, Horizon routing, career filtering, and static hand plus navigation with scripts blocked were verified.</dd></div>
       <div><dt>PASS · Port 8000</dt><dd>Both pages, the effects script and the hand texture still match the original response bytes. Both source directories still match their backup manifests.</dd></div>
       <div><dt>PENDING · Device and rendering matrix</dt><dd>Physical touch, Safari, OS reduced-motion switching, and live WebGL context recovery still need checks.</dd></div>
       <div><dt>PENDING · Real signup</dt><dd>Signup and account creation are disabled in this preview. Durable storage, server-side validation and abuse controls are required before enabling them.</dd></div>
@@ -14,8 +14,17 @@
     </dl>
     <section class="special-section" aria-labelledby="global-design">
       <h2 id="global-design">Global Design Consistency</h2>
-      <p><strong>PASS · Isolated visual audit.</strong> 44 routes and states reviewed at desktop and mobile widths. Compact-phone and tablet checks found no page-level horizontal overflow.</p>
+      <p><strong>PASS · Isolated visual audit.</strong> The 002-A visual audit covered desktop and mobile route states. Compact-phone and tablet checks found no page-level horizontal overflow.</p>
       <p>Protected account and operations views and diagnostics results were reviewed with synthetic samples. Physical-device, Safari and OS reduced-motion checks remain open.</p>
       <p><a class="underlink" href="/engineering/design">Visual audit and sample views</a></p>
+    </section>
+    <section class="special-section" aria-labelledby="horizon-parity">
+      <h2 id="horizon-parity">Mandatory Horizon visual parity</h2>
+      <dl class="dashboard-state">
+        <div><dt><a href="/ventures/career">Career</a></dt><dd>PASS · Active WebGL at 1280 px and 390 px. Original canvas, wordmark, logo and title positioning matched. Desktop hover, press ripple, scroll, and Explore verified.</dd></div>
+        <div><dt><a href="/ventures/astrology">Astrology</a></dt><dd>PASS · Active WebGL at 1280 px and 390 px. Original canvas, wordmark, logo and title positioning matched. Desktop hover, press ripple, scroll, and Explore verified.</dd></div>
+        <div><dt><a href="/ventures/learning-and-business">Learning &amp; Business</a></dt><dd>PASS · Active WebGL at 1280 px and 390 px. Original canvas, wordmark, logo and title positioning matched. Desktop hover, press ripple, scroll, and Explore verified.</dd></div>
+      </dl>
+      <p>The original color and depth plates, logo, and GLSL shader blocks matched the visual master byte for byte. Physical-device touch and cross-browser parity remain open.</p>
     </section>
 </section>

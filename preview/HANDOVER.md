@@ -4,7 +4,7 @@
 
 - Visual master is `~/Sites/tovenza-site`, served by the existing port 8000 process.
 - Application baseline is `98a84dc8ee99d87aab14f70da451b81f925180a6` on `TOVENZA/Tovenza_New`. This was the remote main tip and matched the latest READY Vercel production deployment at audit time.
-- Development branch is `development/goat-master-build`. The white editorial entry point is opt-in through `npm run preview`. Existing application routes remain the source for the Five Horizons. The dashboard and preview assets live outside Vercel's public directory.
+- Development branch is `development/goat-master-build`. The white editorial entry point is opt-in through `npm run preview`. Career and Astrology keep their existing resources behind their Horizon landing pages. Learning &amp; Business publishes the approved landing only. The dashboard and preview assets live outside Vercel's public directory.
 
 ## Source recovery
 
@@ -26,10 +26,14 @@ Before accepting real submissions, verify an authorized durable store, server-si
 ## Verification
 
 - 13 automated tests passed, zero failed, and the optional ephemeris integration test skipped on the available Node 26.14.0. The baseline targets Node 24.x.
-- The in-app browser verified the 1280 px white hero and active WebGL hand, 390 px layout, Explore and all Five Horizons routes, keyboard containment and focus return in both dialogs, and the career filter. A script-blocked browser run rendered the static hand and navigated to Ventures through Foundations.
+- The in-app browser verified the 1280 px white hero and active WebGL hand, 390 px layout, Explore and Horizon navigation, keyboard containment and focus return in both dialogs, and the career filter. A script-blocked browser run rendered the static hand and navigated to Ventures through Foundations.
 - Both originals matched the backup manifests after the build. The still-running port 8000 server returned the original bytes for both pages, the effects script, and the hand image.
 - Browser checks remain open for physical touch, Safari, OS reduced-motion switching and live GPU context recovery. Re-run the suite under Node 24 before any release.
 
 ## Next batch
 
 Close the device and Node 24 checks first. Then verify eligible hosting and, under separate authorization, add durable signup persistence and abuse controls with synthetic test records. Keep signup disabled until its end-to-end success and failure cases are verified.
+
+## Founder directive: three Horizons
+
+Routes in the isolated preview are Career, Astrology, and Learning & Business. Each landing uses the original homepage composition and the shared renderer, shaders, motion, and glass controls. Legacy Horizon routes are outside the preview's visible scope and return 404. Live signup and writes remain disabled. The `tovenza-horizon-parity` evidence directory alongside this clone contains matched 1280 px and 390 px screenshots of all three pages and the port 8000 master, plus recorded geometry and interactions.

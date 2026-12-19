@@ -491,14 +491,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         float wipeFactor = 0.0;
         if (uPointerActive > 0.001) {
           float liveDistPx = length((vUv - uPointer) * uResolution);
-          float liveLens = clamp(uPointerActive, 0.0, 1.0) * pow((1.0 - smoothstep(12.0, 165.0, liveDistPx)), 1.35);
+          float liveLens = clamp(uPointerActive, 0.0, 1.0) * pow(smoothstep(165.0, 12.0, liveDistPx), 1.35);
           wipeFactor = max(wipeFactor, liveLens);
         }
         for (int i = 0; i < 14; i++) {
           float trailStrength = uTrail[i].z;
           if (trailStrength > 0.001) {
             float trailDistPx = length((vUv - uTrail[i].xy) * uResolution);
-            float localWipe = trailStrength * pow((1.0 - smoothstep(10.0, 135.0, trailDistPx)), 1.35);
+            float localWipe = trailStrength * pow(smoothstep(135.0, 10.0, trailDistPx), 1.35);
             wipeFactor = max(wipeFactor, localWipe);
           }
         }
@@ -728,8 +728,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
 
   Promise.all([
-    loadPlate('./assets/hand-mask.png', THREE.SRGBColorSpace),
-    loadPlate('./assets/hand-depth.png', THREE.NoColorSpace)
+    loadPlate(new URL('../assets/hand-mask.png', import.meta.url).href, THREE.SRGBColorSpace),
+    loadPlate(new URL('../assets/hand-depth.png', import.meta.url).href, THREE.NoColorSpace)
   ])
     .then(([maskTex, depthTex]) => {
       uniforms.uMaskTex.value = maskTex;

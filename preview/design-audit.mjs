@@ -1,4 +1,4 @@
-import { careerResources, horizons, products } from '../src/content.mjs';
+import { approvedHorizons, careerResources, horizons } from '../src/content.mjs';
 import { exampleChart } from '../src/ephemeris.mjs';
 import {
   accountView, chartView, enquiryView, errorView, esc, noteForm, operationsView, readingView
@@ -24,7 +24,7 @@ export const auditStates = {
   enquiry: ['Customer enquiry', () => enquiryView(sampleEnquiry, false, 'Sample enquiry recorded.')],
   operations: ['Operations dashboard', () => operationsView([sampleEnquiry], '', '', [
     { ...sampleNote, updated_at: '2026-12-19' }
-  ], [{ event: 'Sample status change', created_at: '2026-12-19' }], [], [])],
+  ], [{ event: 'Sample status change', created_at: '2026-12-19' }], [], [], true)],
   'operator-enquiry': ['Operations enquiry', () => enquiryView(sampleEnquiry, true)],
   'new-note': ['Create note', () => noteForm({}, true)],
   'edit-note': ['Edit note', () => noteForm(sampleNote, false)],
@@ -37,12 +37,10 @@ export const auditStates = {
 
 export const publicAuditRoutes = [
   ['/', 'Homepage'], ['/index.html', 'Homepage alias'], ['/foundations.html', 'Foundations'],
-  ['/institution', 'Institution'], ['/ventures', 'Five Horizons'],
-  ...horizons.map(({ name, slug }) => ['/ventures/' + slug, name]),
+  ['/institution', 'Institution'], ['/ventures', 'Horizons'],
+  ...approvedHorizons.map(({ name, slug }) => ['/ventures/' + slug, name]),
   ...careerResources.map(({ slug, title }) => ['/ventures/career/resources/' + slug, title || slug]),
-  ...products.map(({ slug, name }) => ['/ventures/fashion/collection/' + slug, name]),
-  ['/ventures/fashion/compare', 'Empty comparison'],
-  ['/ventures/fashion/compare?item=column-coat&item=fold-shirt', 'Populated comparison'],
+  ['/ventures/career/workspace', 'Career workspace'], ['/ventures/astrology/workspace', 'Astrology workspace'],
   ['/contact', 'Contact'], ['/workspace', 'Workspace notice'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
   ['/search', 'Search'], ['/search?q=career', 'Search results'], ['/search?q=zzzz-no-match', 'Empty search'],
   ['/sign-in', 'Sign in'], ['/register', 'Registration'], ['/visual-audit-not-found', 'Page not found'],

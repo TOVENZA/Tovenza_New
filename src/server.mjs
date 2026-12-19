@@ -242,18 +242,18 @@ export function app({
         );
         if (await asset(req, res, '/index.html')) return;
       }
-      if (path === '/institution') return html('The Institution', institutionView());
+      if (path === '/institution') return html('The Institution', institutionView(Boolean(localPreview)));
       if (path === '/ventures') return html('Tovenza Ventures', venturesView());
       if (path === '/contact') return html('Contact', contactView(contact, viewer, randomUUID()));
-      if (path === '/workspace') return html('Workspace notice', workspaceView());
-      if (path === '/privacy') return html('Privacy Notice', privacyView());
-      if (path === '/terms') return html('Terms of Use', termsView());
+      if (path === '/workspace') return html('Workspace notice', workspaceView(Boolean(localPreview)));
+      if (path === '/privacy') return html('Privacy Notice', privacyView(Boolean(localPreview)));
+      if (path === '/terms') return html('Terms of Use', termsView(Boolean(localPreview)));
       if (path === '/search' || path === '/api/search') {
         limited('search', 120);
         const q = (query.get('q') || '').trim().slice(0, 100);
         const area = (query.get('area') || '').slice(0, 40);
-        const results = search(q, area, store.publishedNotes());
-        return path.startsWith('/api/') ? json({ results }) : html('Search', searchView(q, area, results, query.has('q') || query.has('area')));
+        const results = search(q, area, store.publishedNotes(), Boolean(localPreview));
+        return path.startsWith('/api/') ? json({ results }) : html('Search', searchView(q, area, results, query.has('q') || query.has('area'), Boolean(localPreview)));
       }
       if (path === '/robots.txt') {
         const rules = index ? `User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /operations\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n';
@@ -265,11 +265,12 @@ export function app({
           routes.map((route) => '<url><loc>' + esc(origin + route) + '</loc></url>').join('') + '</urlset>';
         return send(req, res, 200, xml, 'application/xml; charset=utf-8');
       }
-      const horizon = path.match(/^\/ventures\/([a-z-]+)$/);
+      const workspace = localPreview && path.match(/^\/ventures\/(career|astrology)\/workspace$/);
+      const horizon = workspace || path.match(/^\/ventures\/([a-z-]+)$/);
       if (horizon) {
         const item = horizonBySlug(horizon[1]);
         if (!item) return missing();
-        return html(item.name, horizonView(item, query, viewer, randomUUID(), Boolean(ephemeris)), { description: item.summary });
+        return html(item.name, horizonView(item, query, viewer, randomUUID(), Boolean(ephemeris), Boolean(workspace)), { description: item.summary });
       }
       if (path === '/ventures/astrology/chart') {
         if (!ephemeris) return missing();
@@ -278,7 +279,7 @@ export function app({
       if (path.startsWith('/ventures/career/resources/')) {
         const item = careerResources.find(({ slug }) => path === '/ventures/career/resources/' + slug);
         if (!item) return missing();
-        return html(item.name, readingView('Career resources · ' + item.topic, item.name, item.body, '/ventures/career#resources', 'Back to career resources'), { description: item.description });
+        return html(item.name, readingView('Career resources · ' + item.topic, item.name, item.body, localPreview ? '/ventures/career/workspace#resources' : '/ventures/career#resources', 'Back to career resources'), { description: item.description });
       }
       if (path.startsWith('/ventures/fashion/collection/')) {
         const item = products.find(({ slug }) => path === '/ventures/fashion/collection/' + slug);
@@ -313,7 +314,7 @@ export function app({
         if (!operator()) return;
         const domain = findTopic(query.get('domain')) ? query.get('domain') : '';
         const status = statuses.includes(query.get('status')) ? query.get('status') : '';
-        return html('Operations', operationsView(store.queue(domain, status), domain, status, store.notes(), store.auditEntries(), store.outboxCounts(), store.pageCounts()));
+        return html('Operations', operationsView(store.queue(domain, status), domain, status, store.notes(), store.auditEntries(), store.outboxCounts(), store.pageCounts(), Boolean(localPreview)));
       }
       if (path.startsWith('/operations/enquiries/')) {
         if (!operator()) return;

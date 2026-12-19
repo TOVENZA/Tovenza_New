@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { authView, errorView, page } from '../src/views.mjs';
 import { auditIndex, auditStates } from './design-audit.mjs';
+import { approvedHorizonsView, horizonRoutes, renderHomeComposition } from './horizons.mjs';
 
 const editorial = new URL('./editorial/', import.meta.url);
 const dashboard = new URL('./dashboard.html', import.meta.url);
@@ -53,17 +54,24 @@ export async function previewRoute(req, res, path, origin) {
     return html(register ? 'Create an account' : 'Sign In', authView(register, '/account', '', {}, true), 403);
   }
 
-  const file = pages.get(path) || (
+  if (path === '/ventures') return html('Horizons', approvedHorizonsView());
+  const horizon = horizonRoutes.get(path);
+  if (!horizon && path.startsWith('/ventures/') && !/^\/ventures\/(?:career|astrology)\//.test(path)) {
+    return html('Page not found', errorView(404, 'This Horizon is unavailable.', '/ventures', 'Browse Horizons'), 404);
+  }
+
+  const file = (horizon && 'index.html') || pages.get(path) || (
     /^\/(?:effects\.(?:js|css)|css\/[a-z-]+\.css|js\/[a-z-]+\.js|assets\/[a-z-]+\.(?:png|svg))$/.test(path)
       ? path.slice(1)
       : null
   );
   if (!file) return false;
-  const body = await readFile(new URL(file, editorial)).catch((error) => {
+  const source = await readFile(new URL(file, editorial)).catch((error) => {
     if (error.code === 'ENOENT') return null;
     throw error;
   });
-  if (!body) return false;
+  if (!source) return false;
+  const body = file === 'index.html' ? Buffer.from(renderHomeComposition(source.toString('utf8'), horizon)) : source;
 
   if (file?.endsWith('.html')) {
     res.setHeader('Content-Security-Policy', [

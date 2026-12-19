@@ -83,6 +83,12 @@ export const horizons = [
   }
 ];
 
+export const approvedHorizons = [
+  { slug: 'career', name: 'Career' },
+  { slug: 'astrology', name: 'Astrology' },
+  { slug: 'learning-and-business', name: 'Learning & Business' }
+];
+
 export const careerResources = [
   {
     slug: 'direction', topic: 'Direction', name: 'A decision brief for your next role',
@@ -154,12 +160,17 @@ const searchPages = [
   { name: 'Terms of Use', url: '/terms', description: 'Validation scope, acceptable use, and horizon disclaimers.', area: 'Institution' }
 ];
 
-export function search(query, area, published = []) {
+export function search(query, area, published = [], approvedOnly = false) {
   const terms = query.toLocaleLowerCase('en-IN').match(/[\p{L}\p{N}]+/gu)?.slice(0, 12) ?? [];
   const entries = [...searchPages, ...published.map(({ slug, title, body }) => ({
     name: title, description: body.slice(0, 160), url: '/notes/' + slug, area: 'Institution'
   }))];
+  if (approvedOnly) {
+    const learning = approvedHorizons.at(-1);
+    entries.push({ name: learning.name, url: '/ventures/' + learning.slug, description: '', area: learning.name });
+  }
   return entries.filter((page) => {
+    if (approvedOnly && page.area !== 'Institution' && !approvedHorizons.some(({ name }) => page.area === name)) return false;
     if (area && area !== page.area) return false;
     const indexed = (page.name + ' ' + page.description + ' ' + page.area).toLocaleLowerCase('en-IN');
     return terms.every((term) => indexed.includes(term));
