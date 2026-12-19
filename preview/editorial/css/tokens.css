@@ -1,0 +1,26 @@
+/* TOVENZA design tokens — locked contract v1.0 */
+:root {
+  /* Surface & atmosphere */
+  --bg-charcoal:       #151514;
+  --bg-light-pool:     #77766F;
+  --bg-alabaster:      #FAFAFA;
+  --hand-core:         #1E1512;
+  --subsurface-warm:   #4A3328;
+
+  /* Ink */
+  --ink-cream:         #EFE6D8;
+  --ink-cream-muted:   rgba(239, 230, 216, 0.72);
+  --ink-dark:          #151514;
+  --hairline-light:    rgba(239, 230, 216, 0.16);
+  --hairline-dark:     rgba(0, 0, 0, 0.14);
+
+  /* Type */
+  --font-serif:        'Cormorant Garamond', Georgia, serif;
+  --font-sans:         'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Grid */
+  --gutter-x:          3vw;
+  --nav-top:           11vh;
+  --wordmark-w-desk:   73vw;
+  --wordmark-w-mob:    90vw;
+}

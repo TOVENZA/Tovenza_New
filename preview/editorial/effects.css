@@ -1,0 +1,157 @@
+/* TOVENZA — Lightweight Non-Blocking Optical Enhancements */
+
+@property --fx-signup-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: true;
+}
+
+/* ==========================================================================
+   (3) Subtle Pointer-Following 3D Tilt (max 2deg) on Canvas Only
+   ========================================================================== */
+
+#glass-canvas {
+  transform: perspective(1200px) rotateX(var(--fx-canvas-rx, 0deg)) rotateY(var(--fx-canvas-ry, 0deg)) scale(1.035);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   (4) Faint 2% Pointer-Events-None Grain Overlay Behind UI Text (z2 < z10)
+   ========================================================================== */
+
+#fx-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.02;
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   (1) Subtle Magnetic Hover Pull on Explore & Signup Buttons
+   ========================================================================== */
+
+.noise-pill-wrap.explore-wrap.scroll-cue {
+  transform:
+    translate(-50%, -50%)
+    translate3d(
+      calc(var(--mag-x, 0px) + var(--fx-mag-x, 0px)),
+      calc(var(--mag-y, 0px) + var(--fx-mag-y, 0px)),
+      0
+    );
+}
+
+.noise-pill-wrap.signup-wrap {
+  transform:
+    translate3d(
+      calc(var(--mag-x, 0px) + var(--fx-mag-x, 0px)),
+      calc(var(--mag-y, 0px) + var(--fx-mag-y, 0px)),
+      0
+    );
+}
+
+/* ==========================================================================
+   (2) Slow Rotating Conic RGB Border Glow on the Signup Pill
+   ========================================================================== */
+
+.noise-pill-wrap.signup-wrap {
+  animation: fx-signup-rgb-rotate 14s linear infinite;
+}
+
+.noise-pill-wrap.signup-wrap::before {
+  background: conic-gradient(
+    from var(--fx-signup-angle, 0deg),
+    rgba(248, 165, 194, 0.62),
+    rgba(245, 212, 152, 0.58),
+    rgba(164, 224, 248, 0.62),
+    rgba(200, 174, 248, 0.62),
+    rgba(248, 165, 194, 0.62)
+  );
+}
+
+.noise-pill-wrap.signup-wrap::after {
+  background: conic-gradient(
+    from var(--fx-signup-angle, 0deg),
+    rgba(248, 165, 194, 0.94),
+    rgba(245, 212, 152, 0.92),
+    rgba(164, 224, 248, 0.94),
+    rgba(200, 174, 248, 0.94),
+    rgba(248, 165, 194, 0.94)
+  );
+}
+
+@keyframes fx-signup-rgb-rotate {
+  from { --fx-signup-angle: 0deg; }
+  to   { --fx-signup-angle: 360deg; }
+}
+
+/* ==========================================================================
+   (5) Soft Expanding Click Ripples on Pointerdown (behind UI text, z3 < z10)
+   ========================================================================== */
+
+#fx-ripple-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx-click-ripple {
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(180, 220, 245, 0.10) 55%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  box-shadow:
+    0 0 12px rgba(11, 11, 11, 0.08),
+    inset 0 0 8px rgba(255, 255, 255, 0.45);
+  transform: scale(0.35);
+  opacity: 0.48;
+  animation: fx-click-ripple-expand 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fx-click-ripple-expand {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.48;
+  }
+  100% {
+    transform: scale(6.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #glass-canvas {
+    transform: none !important;
+  }
+
+  .noise-pill-wrap {
+    --fx-mag-x: 0px !important;
+    --fx-mag-y: 0px !important;
+  }
+
+  .noise-pill-wrap.signup-wrap {
+    animation: none !important;
+  }
+
+  .fx-click-ripple {
+    display: none !important;
+  }
+}

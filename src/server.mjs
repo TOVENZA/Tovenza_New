@@ -153,6 +153,7 @@ function forwardedOrigin(request, allowedSet, previewPattern) {
 export function app({
   store = createStore(), canonicalOrigin = '', allowedOrigins = [], trustProxy = false,
   analytics = true, index = false, autoDeliver = false, deliverOnWrite = false, ephemeris = null,
+  localPreview = null,
   logger = (event) => process.stderr.write(event + '\n')
 } = {}) {
   const origin = originSetting(canonicalOrigin);
@@ -195,6 +196,7 @@ export function app({
     const url = new URL(req.url, requestOrigin);
     if (url.origin !== requestOrigin) throw new RequestError(400, 'The request address is invalid.');
     const path = url.pathname === '/' ? '/' : url.pathname.replace(/\/$/, '');
+    if (localPreview && await localPreview(req, res, path, requestOrigin)) return;
     const query = url.searchParams;
     const reading = req.method === 'GET' || req.method === 'HEAD';
     if (reading && await asset(req, res, path)) return;

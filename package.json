@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.mjs",
     "test": "node --test",
+    "preview": "node preview/server.mjs",
     "admin": "node --env-file-if-exists=.env src/admin.mjs",
     "demo": "node scripts/demo.mjs"
   }

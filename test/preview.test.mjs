@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { previewRoute } from '../preview/routes.mjs';
+import { app } from '../src/server.mjs';
+import { createStore } from '../src/store.mjs';
+
+async function start(t, preview) {
+  const store = createStore();
+  const server = app({ store, analytics: false, localPreview: preview });
+  t.after(() => new Promise((done) => {
+    server.close(() => { store.close(); done(); });
+    server.closeAllConnections();
+  }));
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return (path, options) => fetch(`http://127.0.0.1:${server.address().port}${path}`, options);
+}
+
+test('the opt-in editorial preview exposes the original assets and existing venture routes', async (t) => {
+  const get = await start(t, previewRoute);
+  const home = await get('/');
+  assert.match(home.headers.get('content-security-policy'), /form-action 'none'/);
+  assert.equal(home.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const html = await home.text();
+  assert.match(html, /id="glass-canvas"/);
+  assert.match(html, /id="bg-fallback"[^>]*><img src="\.\/assets\/hand-mask\.png"/);
+  assert.match(html, /href="foundations\.html"/);
+  assert.doesNotMatch(html, /<form|You're on the list/);
+  const foundations = await (await get('/foundations.html')).text();
+  assert.match(foundations, /href="\/ventures"><span>Five Horizons/);
+  assert.match(foundations, /Signup is unavailable in this preview/);
+  assert.doesNotMatch(foundations, /<form|#horizons/);
+  for (const name of ['career', 'recruitment', 'astrology', 'fashion', 'real-estate']) {
+    assert.ok(html.includes(`href="/ventures/${name}"`));
+    assert.equal((await get('/ventures/' + name, { method: 'HEAD' })).status, 200);
+  }
+  const career = await get('/ventures/career?topic=Positioning');
+  assert.match(career.headers.get('content-security-policy'), /form-action 'self'/);
+  assert.match(await career.text(), /Rewrite your profile around evidence/);
+  for (const [path, mime] of [
+    ['/assets/tovenza-icon.svg', 'image/svg+xml'],
+    ['/assets/tovenza-logo.svg', 'image/svg+xml'],
+    ['/assets/hand-depth.png', 'image/png'],
+    ['/assets/hand-mask.png', 'image/png'],
+    ['/js/dialog.js', 'text/javascript; charset=utf-8']
+  ]) {
+    const response = await get(path, { method: 'HEAD' });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), mime);
+  }
+});
+
+test('the engineering dashboard is opt-in and preview submission requests are rejected', async (t) => {
+  const get = await start(t, previewRoute);
+  assert.match(await (await get('/engineering')).text(), /<h1>Engineering progress<\/h1>/);
+  assert.equal((await get('/sign-in')).status, 403);
+  assert.equal((await get('/register')).status, 403);
+  for (const path of ['/register', '/account/profile', '/contact', '/ventures/astrology/chart']) {
+    const response = await get(path, { method: 'POST', body: 'fixture=sample' });
+    assert.equal(response.status, 405);
+    assert.equal(response.headers.get('allow'), 'GET, HEAD');
+  }
+  const baseline = await start(t, null);
+  assert.equal((await baseline('/engineering')).status, 404);
+  assert.equal((await baseline('/foundations.html')).status, 404);
+});

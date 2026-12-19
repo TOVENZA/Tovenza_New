@@ -99,12 +99,12 @@ test('the visitor route and all five working horizons expose working destination
   assert.equal(landing.headers.get('content-type'), 'text/html; charset=utf-8');
   const homeHtml = await landing.text();
   assert.match(homeHtml, /TOVENZA — The Atelier/);
-  assert.match(homeHtml, /id="mistCanvas"/);
-  assert.match(homeHtml, /src="hand-sharp\.jpg"/);
-  assert.match(homeHtml, /src="hand-mist\.jpg"/);
-  assert.match(homeHtml, /href="\/institution" class="hud-link">Institution<\/a>/);
-  assert.match(homeHtml, /href="\/sign-in" class="hud-link">Sign In<\/a>/);
-  assert.match(homeHtml, /href="\/ventures\/recruitment">Enter Recruitment/);
+  assert.match(homeHtml, /id="mist-canvas"/);
+  assert.match(homeHtml, /src="\/hand-sharp\.jpg"/);
+  assert.match(homeHtml, /src="\/hand-mist\.jpg"/);
+  assert.match(homeHtml, /class="nav-pill" href="\/institution">Institution<\/a>/);
+  assert.match(homeHtml, /class="nav-pill" href="\/sign-in">Sign In<\/a>/);
+  assert.match(homeHtml, /cta: "Enter Recruitment",\s*href: "\/ventures\/recruitment"/);
   assert.equal((await get('/hand-mist.jpg')).status, 200);
   assert.equal((await get('/hand-sharp.jpg')).status, 200);
   const institution = await (await get('/institution')).text();

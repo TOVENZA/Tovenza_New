@@ -77,3 +77,7 @@ The test suite starts a temporary loopback server and exercises component-level 
 The existing Tovenza repository and approved koi and skylight assets were unavailable. This build starts from an empty workspace. The new Aperture artwork and rendering are provisional and isolated in `public/media/aperture*.jpg` and `public/scene.mjs`. When the existing project becomes accessible, review and map the existing routes, assets, and data contracts before merging any of this implementation. The original project's framework, deployment, and working behavior were unavailable for inspection.
 
 See [engineering controls and release evidence](CONTROLS.md) and [artwork prompts and sources](ARTWORK.md).
+
+## GOAT Vision editorial preview
+
+Run `npm run preview` for the white editorial site at [localhost:8001](http://localhost:8001/) and the local [engineering dashboard](http://localhost:8001/engineering). The preview runs on loopback with an in-memory store and rejects submission requests. Use `PREVIEW_PORT` to choose another free port. See [the engineering handover](preview/HANDOVER.md) for recovery and rollback.
