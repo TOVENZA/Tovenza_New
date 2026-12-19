@@ -140,3 +140,23 @@ test('the three approved Horizons reuse the exact homepage hero structure and is
     assert.doesNotMatch(html, /recruitment|fashion shortlist|real estate diligence|\/ventures\/(recruitment|fashion|real-estate)/i, path);
   }
 });
+
+test('founder alignment routes visitors to available resources and truthful scope states', async (t) => {
+  const get = await start(t, previewRoute);
+  const career = await (await get('/ventures/career/workspace?topic=Positioning')).text();
+  assert.match(career, /href="#resources">Explore career resources/);
+  assert.match(career, /Rewrite your profile around evidence/);
+  assert.doesNotMatch(career, /Prepare a focused interview|Sign in to continue/);
+  const astrology = await (await get('/ventures/astrology/workspace')).text();
+  assert.match(astrology, /href="\/ventures\/astrology\/chart">View the chart method/);
+  const method = await get('/ventures/astrology/chart');
+  assert.equal(method.status, 200);
+  const chart = await method.text();
+  assert.match(chart, /Interpretation and human review/);
+  assert.match(chart, /until the local ephemeris passes its reference check/);
+  assert.doesNotMatch(chart, /<input|<form|Sidereal positions/);
+  const learning = await (await get('/ventures/learning-and-business')).text();
+  assert.match(learning, /href="#learning-and-business"/);
+  assert.match(learning, /once their scope is confirmed/);
+  assert.match(await (await get('/engineering')).text(), /Founder vision alignment/);
+});

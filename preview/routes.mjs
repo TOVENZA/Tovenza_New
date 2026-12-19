@@ -54,6 +54,20 @@ export async function previewRoute(req, res, path, origin) {
     return html(register ? 'Create an account' : 'Sign In', authView(register, '/account', '', {}, true), 403);
   }
 
+  if (path === '/ventures/astrology/chart') return html('D1 chart method', `<section class="shell narrow standalone">
+    <a class="underlink crumb" href="/ventures/astrology/workspace">Astrology workspace</a>
+    <h1>D1 chart method</h1>
+    <p class="lede">The D1 chart shows traditional sidereal planetary positions and whole-sign houses.</p>
+    <section class="special-section" aria-labelledby="chart-inputs">
+      <h2 id="chart-inputs">Inputs and method</h2>
+      <p>A verified calculation uses a date, UTC time, and birthplace latitude and longitude. The existing engine adapter is configured for Sidereal Lahiri, whole-sign houses, and the mean lunar node.</p>
+      <p class="editorial-panel">Calculation is unavailable in this preview until the local ephemeris passes its reference check. This page collects no birth information.</p>
+    </section>
+    <section class="special-section" aria-labelledby="chart-review">
+      <h2 id="chart-review">Interpretation and human review</h2>
+      <p>Chart calculation, interpretation, and human review are separate stages. Interpretation and report requests are unavailable in this preview.</p>
+    </section>
+  </section>`);
   if (path === '/ventures') return html('Horizons', approvedHorizonsView());
   const horizon = horizonRoutes.get(path);
   if (!horizon && path.startsWith('/ventures/') && !/^\/ventures\/(?:career|astrology)\//.test(path)) {

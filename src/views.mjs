@@ -257,7 +257,7 @@ export function horizonView(item, query, viewer, key, calculationAvailable, work
     career: () => careerContent(query, workspace),
     astrology: () => `<section class="special-section"><h2>D1 chart workspace</h2>
       <p>${calculationAvailable ? 'Calculate a sidereal D1 chart and view the positions used to build it.' : 'Calculation is unavailable in this workspace until a verified local ephemeris is configured.'}</p>
-      ${calculationAvailable ? button('Open the chart workspace', '/ventures/astrology/chart', 'button--outline') : ''}</section>`,
+      ${calculationAvailable || workspace ? button(workspace ? 'View the chart method' : 'Open the chart workspace', '/ventures/astrology/chart', 'button--outline') : ''}</section>`,
     fashion: () => fashionContent(query),
     'real-estate': propertyContent
   }[item.slug];
@@ -265,7 +265,7 @@ export function horizonView(item, query, viewer, key, calculationAvailable, work
     <div class="shell inner-hero horizon-hero">
       <div class="intro" data-intro><a class="underlink crumb" href="${workspace ? '/ventures/' + item.slug : '/ventures'}">${workspace ? esc(item.name) : 'Tovenza Ventures'}</a>
         ${eyebrow(item.name)}<h1>${esc(item.headline)}</h1><p class="lede">${esc(item.summary)}</p>
-        ${button('Explore the workflow', '#approach', 'button--outline')}
+        ${workspace && item.slug === 'career' ? button('Explore career resources', '#resources', 'button--outline') : button('Explore the workflow', '#approach', 'button--outline')}
       </div>
       <figure class="image-panel horizon-art" data-horizon-cover="${item.slug}" data-parallax><img src="/media/${item.slug}.jpg" width="733" height="1100" alt="" fetchpriority="high"><figcaption>${esc(item.name)}</figcaption></figure>
     </div>
@@ -274,7 +274,7 @@ export function horizonView(item, query, viewer, key, calculationAvailable, work
     <div class="section-heading"><h2>The approach</h2></div>
     <ol class="workflow-steps">${item.sections.map(([title, description], index) => `<li data-reveal><span class="step-no">0${index + 1}</span><div><h3>${esc(title)}</h3><p>${esc(description)}</p></div></li>`).join('')}</ol>
     ${special ? special() : ''}
-    ${enquiryForm(item, viewer, key)}
+    ${workspace ? '<section class="enquiry" aria-labelledby="enquiry-heading"><h2 id="enquiry-heading">Enquiries</h2><p>Enquiries are unavailable in this read-only preview.</p></section>' : enquiryForm(item, viewer, key)}
     <a class="underlink" href="/ventures">${workspace ? 'All Horizons' : 'All five horizons'}</a>
   </section>`;
 }

@@ -1,0 +1,18 @@
+# Execution Order 003 · Founder alignment
+
+## Source decisions
+
+1. The founder's latest P0 directive and Execution Order 003 authorize exactly Career, Astrology, and Learning & Business. They preserve the white homepage at port 8000 as the visual master and authorize changes only in the isolated preview.
+2. The recovered `Tovenza-founder-mandate.txt` is in [Tovenza New Website.zip](</Users/abhinavtanwar/Downloads/Tovenza New Website.zip>) at `Tovenza-Handoff/references/Tovenza-founder-mandate.txt`. Its SHA-256 is `93e52d9cb5af92d4a2e70e42a93451a489d14ff6609ec6278cbd6540dce549ae`, identical in the two other local handoff copies. Sections 2–4 conflict with the latest directive on theme and Horizon count. Section 4D confirms the purpose of Career and Astrology and labels their feature lists potential. It names no approved Learning & Business offering.
+3. The [December 17 opportunity research](https://docs.google.com/document/d/1RHEI-Vm54_EFYMU1WIjyc-84TeOL4J0uSBw1GNjbzVU/edit?usp=drivesdk) is marked research only and decision pending. Its pilot concepts and pricing do not establish approvals. The Desktop design documents are exploratory visual material. Repository content establishes what the code can do.
+
+## Requirements and evidence
+
+| Requirement | Current implementation | Open specification or gate |
+|---|---|---|
+| Exactly three Horizons and original composition, hand, title hierarchy and motions | Shared homepage template serves all three. Prior matched browser captures verified desktop and mobile geometry and desktop interaction. Current integration tests compare hero structure and enforce the three routes and search scope. | Physical-device touch and cross-browser checks remain open. |
+| Career helps with decisions and career support | Existing direction, positioning and interview resources are accessible with a direct CTA and functional topic filters. The resource pages retain descriptive titles and navigation. | The mandate lists a professional profile, guidance workflows, application/enquiry interfaces and service information as potential. Existing account and enquiry prototypes provide implementation evidence only. Approved service catalogue, eligibility and delivery workflow are unresolved. |
+| Astrology separates calculation, interpretation and human review | Public D1 chart method page documents inputs, the existing engine adapter's method and separate review stages. It provides a reachable public route while calculation is unavailable. | Birth input and chart/planetary outputs require a verified local ephemeris and authorization to accept real inputs. Dasha, transits, report requests, and human-review delivery remain potential features with unconfirmed scope. |
+| Learning & Business is an approved Horizon | Original-hand landing and an in-page path to its scope notice are available. | Approved audience, offering, deliverables, and workflow were absent from the recovered mandate and the decision-pending research. |
+| Functional navigation, search, filtering, responsive layout and truthful status | The preview is read-only. Search excludes off-scope offerings. Landing and workspace controls lead to active resources, the chart method, or a clearly described availability state. Existing core auth, profile, validation, data, notification, audit, and administration are covered by local synthetic regression tests. | Real accounts, enquiries, external automation and integrations need separate approval and verified persistence. |
+| Preserve local master, no production deployment or payment | Port 8000 is separately served. Port 8001 binds to loopback, blocks write requests, and has no paid or production integration. | Production authorization is outside this order. |

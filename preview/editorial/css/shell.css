@@ -744,3 +744,13 @@ ul { list-style: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .signup-check-circle, .signup-check-path { stroke-dashoffset: 0 !important; }
 }
+
+
+.horizon-note {
+  max-width: 35rem;
+  padding-inline: var(--gutter-x);
+  text-align: center;
+  font: 400 1rem/1.6 var(--font-sans);
+}
+.horizon-note p { margin-block: 1rem; }
+.horizon-note a { text-decoration: underline; text-underline-offset: .25em; }
