@@ -5,9 +5,10 @@ import { masterSHA256, stationeryPages } from '../stationery-content.mjs';
 import { astronomyView } from '../astronomy.mjs';
 import { authView, page } from '../../src/views.mjs';
 import { renderHandBackdrop } from '../../src/hand-layout.mjs';
+import { careerLanguages } from '../career-languages.mjs';
 
 const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', jpg: 'image/jpeg' };
-const policy = "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+const policy = "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; worker-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 const common = { 'Content-Security-Policy': policy, 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' };
 
 function respond(req, body, status = 200, type = 'text/html; charset=utf-8', headers = {}) {
@@ -59,6 +60,11 @@ export default {
     const { pathname: path, searchParams: query } = new URL(req.url);
     const html = (title, body, status = 200, extraScript = '') => respond(req, page({ path, title, body, viewer: env.viewer, editorial: true, extraScript }), status);
     if (!['GET', 'HEAD'].includes(req.method)) return respond(req, 'Read-only compatibility candidate.', 405, 'text/plain', { Allow: 'GET, HEAD' });
+    if (path === '/career/languages.json') return respond(req, await careerLanguages(), 200, 'application/json; charset=utf-8');
+    if (/^\/js\/career-pdf(?:-worker)?\.mjs$/.test(path)) {
+      const asset = await env.ASSETS.fetch('http://assets' + path);
+      return respond(req, asset.body, asset.status, types.mjs);
+    }
     if (path === '/astrology/report.pdf') return exportPDF(env, req, query);
     const horizon = canonicalHorizons.get(path) || horizonRoutes.get(path);
     if (horizon || path === '/' || path === '/index.html') {

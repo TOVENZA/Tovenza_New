@@ -117,3 +117,10 @@ for (const panel of document.querySelectorAll('[data-learning-practice]')) {
   });
   show();
 }
+
+if (document.querySelector('[data-career-resume]')) {
+  import('./career-resume.js').catch(() => {
+    const status = document.querySelector('[data-resume-status]');
+    status.textContent = 'Resume analysis is unavailable. Reload the page to try again.';
+  });
+}

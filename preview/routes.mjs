@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { authView, errorView, page } from '../src/views.mjs';
 import { renderHandBackdrop } from '../src/hand-layout.mjs';
+import { careerVendorAsset } from './career-assets.mjs';
+import { careerLanguages } from './career-languages.mjs';
 import { auditIndex, auditStates } from './design-audit.mjs';
 import { approvedHorizonsView, canonicalHorizons, horizonRoutes, renderHomeComposition } from './horizons.mjs';
 
@@ -89,6 +91,17 @@ export async function previewRoute(req, res, path, origin, context = {}) {
   </section>`);
   if (path === '/ventures') return html('Horizons', approvedHorizonsView());
   const query = new URL(req.url, origin).searchParams;
+  if (path === '/career/languages.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(req.method === 'HEAD' ? undefined : await careerLanguages());
+    return true;
+  }
+  const vendor = await careerVendorAsset(path);
+  if (vendor) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    res.end(req.method === 'HEAD' ? undefined : vendor);
+    return true;
+  }
   if (path === '/astrology/report.pdf') return sendStationeryReport(req, res, query, html, context.limited);
   if (path === '/astrology/astronomy') {
     const view = astronomyView(query);

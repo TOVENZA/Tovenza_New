@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { localDataRoute } from '../preview/local-data.mjs';
+import { careerVendorAsset } from '../preview/career-assets.mjs';
 import { localSupabase } from '../preview/runtime-lab/supabase-client.mjs';
 import editorial from '../preview/runtime-lab/worker.mjs';
 import { search } from '../src/content.mjs';
@@ -15,7 +16,10 @@ const cookieName = '__Host-tovenza-session';
 const tokenPattern = /^[a-zA-Z0-9._-]{1,3600}$/;
 const assets = {
   async fetch(url) {
-    let path = new URL(url).pathname.slice(1);
+    const pathname = new URL(url).pathname;
+    const vendor = await careerVendorAsset(pathname);
+    if (vendor) return new Response(vendor);
+    let path = pathname.slice(1);
     let folder = '../preview/editorial/';
     if (path === 'stationery.pdf') {
       folder = '../preview/report-templates/';

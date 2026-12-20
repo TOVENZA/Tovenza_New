@@ -1,6 +1,7 @@
 import { saveSampleForm } from './local-data.mjs';
 import { esc, options } from '../src/views.mjs';
-import { analyzeResume, chartProfiles, demoChartIndicators, demoJobs, demoPlacements, profiles, roles, tracks, verifiedJobs } from './product-data.mjs';
+import { careerLanguagePicker, careerResumePanel } from './career-resume.mjs';
+import { chartProfiles, demoChartIndicators, demoPlacements, tracks, verifiedJobs } from './product-data.mjs';
 
 const pick = (items, key) => Object.hasOwn(items, key) ? items[key] : undefined;
 const list = (entries) => '<ul class="product-list">' + entries.map((entry) => '<li>' + entry + '</li>').join('') + '</ul>';
@@ -52,7 +53,7 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
   const body = area === 'career' ? career() : area === 'astrology' ? astrology() : learning();
   if (body === null) return null;
   const notice = `<p class="lede"><strong>${t('demo')}.</strong> ${t('demoNote')}</p>`;
-  const languageForm = filter(select(t('language'), 'lang', languages, lang), ['lang']);
+  const languageForm = area === 'career' ? careerLanguagePicker() : filter(select(t('language'), 'lang', languages, lang), ['lang']);
   if (inline) return {
     title: terms[area][0],
     body: `<div class="inline-horizon-workspace">${notice}${languageForm}${body}<p><a class="underlink" href="${esc(url(path, Object.fromEntries([...query].filter(([key]) => keys.test(key) && !key.includes('_')))))}">Open the full ${area === 'learning' ? 'Learning &amp; Business' : area === 'astrology' ? 'Astrology' : 'Career'} workspace</a></p></div>`
@@ -64,30 +65,15 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
       <h1>${heading}</h1>
       ${notice}
       <div class="no-print">${languageForm}
-      <p class="small">${lang !== requested ? 'Unsupported locale. English selected. ' : ''}Navigation and language controls support the listed languages. Detailed sample content is in English.</p></div>
+      <p class="small">${area === 'career' ? 'Resume parsing runs in this browser.' : (lang !== requested ? 'Unsupported locale. English selected. ' : '') + 'Navigation and language controls support the listed languages. Detailed sample content is in English.'}</p></div>
       ${body}</section>`
   };
 
   function career() {
-    const profileKey = query.get('profile');
-    const roleKey = query.get('role');
-    const profile = pick(profiles, profileKey);
-    const role = pick(roles, roleKey);
-    const analyzed = profile && role ? analyzeResume(profile, role) : null;
-    const analyzer = filter(select('Synthetic resume', 'profile', { '': 'Choose a sample', ...Object.fromEntries(Object.entries(profiles).map(([id, item]) => [id, item.name])) }, profileKey) +
-      select('Target role', 'role', { '': 'Choose a role', ...Object.fromEntries(Object.entries(roles).map(([id, item]) => [id, item.name])) }, roleKey), ['profile', 'role'], 'Analyze', '#resume') +
-      (analyzed ? `<div class="editorial-panel" role="status"><h3>Evidence and next steps</h3>
-        <p>Target role: ${esc(role.name)}. Missing evidence is a prompt to verify, not a judgment about ability.</p>
-        <h4>Transferable evidence</h4>${list(analyzed.transferable.map(([skill, evidence]) => `<strong>${esc(skill)}</strong> · ${esc(evidence)}`))}
-        <h4>Priority gaps</h4>${analyzed.gaps.length ? list(analyzed.gaps.map((gap) => `Create a documented practice example for ${esc(gap)}.`)) : '<p>No gaps in the selected sample rubric.</p>'}
-        <h4>Next-role options</h4>${list(analyzed.options.map(esc))}<p>No employment outcome is guaranteed.</p></div>` + save('career', { profile: profileKey, role: roleKey }) :
-        `<p role="status">${profileKey || roleKey ? 'Choose both a valid sample and a target role.' : 'Select a sample and a role to start.'}</p>`);
-    const liveJobs = verifiedJobs([]);
-    const seeded = query.get('jobs') !== 'verified';
-    const rows = seeded ? demoJobs : liveJobs;
-    const jobs = filter(select('Source mode', 'jobs', { seed: 'Seed fixtures', verified: 'Verified only' }, seeded ? 'seed' : 'verified'), ['jobs'], 'Show sources', '#jobs') +
-      `<p role="status">${liveJobs.length} of 10 verified slots today. ${seeded ? 'Synthetic source fixtures. No verified openings.' : 'No approved provider is connected.'}</p>` +
-      (rows.length ? list(rows.map(job => `<strong>${esc(job.employer)}</strong> · ${esc(job.role)}. Source: ${esc(job.source)}. Verification: ${esc(job.verifiedAt || 'unverified fixture')}. <a class="underlink" href="${esc(job.apply)}">Official careers portal</a>`)) : '<p>No verified jobs to show.</p>');
+    const analyzer = careerResumePanel();
+    const rows = verifiedJobs([]);
+    const jobs = `<p role="status">${rows.length} of 10 verified slots today.${rows.length ? '' : ' No approved provider is connected.'}</p>` +
+      (rows.length ? list(rows.map(job => `<strong>${esc(job.employer)}</strong> · ${esc(job.role)}. Source: ${esc(job.source)}. Verified: ${esc(job.verifiedAt)}. <a class="underlink" href="${esc(job.apply)}" target="_blank" rel="noopener noreferrer">View official job posting</a>`)) : '<p>No verified jobs to show.</p>');
     const social = `<p>Seed topic: show the evidence behind a work result. No live trending feed or authorized comment-view metrics are available.</p>
       <p>Sample teardown: open with the context, state the result, then add the supporting evidence and a question.</p>
       <div data-product-demo="draft"><button class="button" type="button" data-action="draft">Create sample draft</button>

@@ -29,7 +29,7 @@ test('the opt-in editorial preview exposes the original assets and the approved 
   assert.match(html, /id="glass-canvas"/);
   assert.match(html, /id="bg-fallback"[^>]*><img src="\/assets\/hand-mask\.png"/);
   assert.match(html, /class="noise-pill-btn explore-tab" href="#career"/);
-  assert.match(html, /<form class="inline-form" method="get" action="\/#resume"/);
+  assert.match(html, /type="file"[^>]+data-resume-file/);
   assert.doesNotMatch(html, /method="post"|You're on the list/);
   const foundations = await (await get('/foundations.html')).text();
   assert.match(foundations, /href="\/ventures"><span>Horizons/);
@@ -171,15 +171,14 @@ test('Order 004 workspaces support the approved synthetic journeys and reject li
     assert.ok(landing.includes('href="/' + area + '/workspace"'));
   }
   const career = await (await get('/career/workspace?profile=operations&role=analyst&jobs=verified&lang=hi')).text();
-  assert.match(career, /Create a documented practice example for sql/);
-  assert.match(career, /Produced weekly operations reports/);
+  assert.match(career, /data-resume-analysis hidden/);
+  assert.match(career, /data-resume-role/);
   assert.match(career, /No verified jobs to show/);
   assert.match(career, /करियर कार्यक्षेत्र/);
   assert.match(career, /data-product-demo="draft"/);
   const seed = await (await get('/career/workspace')).text();
-  assert.match(seed, /Synthetic source fixtures/);
-  assert.match(seed, /Official careers portal/);
-  assert.match(await (await get('/career/workspace?profile=invalid')).text(), /Choose both a valid sample/);
+  assert.match(seed, /No approved provider is connected/);
+  assert.doesNotMatch(seed, /Synthetic source fixtures|Official careers portal|All Languages/);
   const chart = await (await get('/astrology/workspace?profile=london&chart=d9&period=quarter')).text();
   assert.match(chart, /D9 · Navamsa/);
   assert.match(chart, /Europe\/London/);
@@ -202,25 +201,26 @@ test('Order 004 workspaces support the approved synthetic journeys and reject li
 test('verified job slot adapter accepts current official records and limits the daily list', async () => {
   const { demoJobs, verifiedJobs } = await import('../preview/product-data.mjs');
   const now = Date.parse('2026-12-20T12:00:00Z');
-  const record = { employer: 'Google', role: 'Fixture role', source: 'Provider fixture', apply: 'https://careers.google.com/jobs/fixture', verifiedAt: '2026-12-20T11:00:00Z', valid: true };
+  const record = { employer: 'Google', role: 'Fixture role', source: 'Provider fixture', apply: 'https://careers.google.com/jobs/results/1234-fixture', verifiedAt: '2026-12-20T11:00:00Z', valid: true };
   assert.deepEqual(verifiedJobs(demoJobs, now), []);
   assert.deepEqual(verifiedJobs([
     { ...record, apply: 'https://example.test/redirect' },
+    { ...record, apply: 'https://careers.google.com/jobs/results/' },
     { ...record, verifiedAt: '2026-12-19T11:00:00Z' },
     { ...record, verifiedAt: '2026-12-20T13:00:00Z' },
     { ...record, valid: false }
   ], now), []);
-  assert.equal(verifiedJobs(Array.from({ length: 12 }, (_, index) => ({ ...record, role: 'Fixture ' + index, apply: `https://careers.google.com/jobs/fixture-${index}` })), now).length, 10);
+  assert.equal(verifiedJobs(Array.from({ length: 12 }, (_, index) => ({ ...record, role: 'Fixture ' + index, apply: `https://careers.google.com/jobs/results/${1000 + index}-fixture` })), now).length, 10);
 });
 
 test('daily job slots follow IST midnight, reject unsafe links and deduplicate tracking variants', async () => {
   const { verifiedJobs } = await import('../preview/product-data.mjs');
   const now = Date.parse('2026-12-20T19:00:00Z'); // 21 December, 00:30 IST
-  const record = { employer: 'Microsoft', role: 'Fixture role', source: 'Provider fixture', apply: 'https://jobs.careers.microsoft.com/global/en/job/fixture', verifiedAt: '2026-12-20T18:45:00Z', valid: true };
+  const record = { employer: 'Microsoft', role: 'Fixture role', source: 'Provider fixture', apply: 'https://jobs.careers.microsoft.com/global/en/job/1234/fixture', verifiedAt: '2026-12-20T18:45:00Z', valid: true };
   assert.deepEqual(verifiedJobs([
     { ...record, verifiedAt: '2026-12-20T18:29:59Z' },
-    { ...record, apply: 'https://name:password@jobs.careers.microsoft.com/global/en/job/fixture' },
-    { ...record, apply: 'https://jobs.careers.microsoft.com:8443/global/en/job/fixture' },
+    { ...record, apply: 'https://name:password@jobs.careers.microsoft.com/global/en/job/1234/fixture' },
+    { ...record, apply: 'https://jobs.careers.microsoft.com:8443/global/en/job/1234/fixture' },
     { ...record, source: ' ' },
     record,
     { ...record, apply: record.apply + '?utm_source=sample#apply' }

@@ -34,9 +34,12 @@ export function verifiedJobs(records, now = Date.now()) {
     const hosts = { Google: ['www.google.com', 'careers.google.com'], Microsoft: ['careers.microsoft.com', 'jobs.careers.microsoft.com'] };
     try {
       const url = new URL(job.apply);
+      const postingPath = job.employer === 'Google'
+        ? /^\/(?:about\/careers\/applications\/)?jobs\/results\/\d+(?:-[^/]+)?\/?$/
+        : /^\/(?:v2\/)?global\/en\/job\/\d+(?:\/[^/]+)?\/?$/;
       const checked = Date.parse(job.verifiedAt);
       if (!(job.valid === true && Boolean(job.role?.trim() && job.source?.trim()) && url.protocol === 'https:' &&
-        !url.username && !url.password && !url.port && hosts[job.employer]?.includes(url.hostname) &&
+        !url.username && !url.password && !url.port && hosts[job.employer]?.includes(url.hostname) && postingPath.test(url.pathname) &&
         Number.isFinite(checked) && checked <= now && day(new Date(checked)) === today)) return false;
       // Remove fragments and known tracking parameters when comparing posting links.
       url.hash = '';

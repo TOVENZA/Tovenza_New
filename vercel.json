@@ -3,7 +3,7 @@
   "framework": null,
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "{src,public,preview/editorial,preview/report-templates,preview/runtime-lab}/**",
+      "includeFiles": "{src/**,public/**,preview/editorial/**,preview/report-templates/**,preview/runtime-lab/**,node_modules/pdfjs-dist/build/pdf.min.mjs,node_modules/pdfjs-dist/build/pdf.worker.min.mjs,node_modules/fflate/esm/browser.js}",
       "maxDuration": 15
     }
   },

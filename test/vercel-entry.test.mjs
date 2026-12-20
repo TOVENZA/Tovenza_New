@@ -42,8 +42,16 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   }
   assert.match(home, /explore-tab" href="#career"/);
   assert.match(home, /id="career"[^>]*>[\s\S]*?Resume gap and next-role analyzer[\s\S]*?Daily job source slots[\s\S]*?LinkedIn draft approval queue/);
-  assert.match(home, /action="\/#resume"/);
-  assert.match((await send('/?profile=operations&role=analyst')).body.toString(), /Evidence and next steps/);
+  assert.match(home, /data-resume-analysis hidden/);
+  assert.match(home, /mailto:support.tovenza@gmail.com/);
+  for (const path of ['/js/career-resume.js', '/js/career-pdf.mjs', '/js/career-pdf-worker.mjs', '/js/career-zip.js']) {
+    const asset = await send(path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers['content-type'], /javascript/);
+  }
+  const catalog = JSON.parse((await send('/career/languages.json')).body.toString());
+  assert.ok(catalog.length > 7800);
+  assert.ok(catalog.some(([code]) => code === 'ar'));
   assert.match(home, /data-hand-mode="hero"/);
   assert.equal((home.match(/class="inline-horizon-workspace"/g) || []).length, 3);
   assert.match(home, /Synthetic DOB profile and D1\/D9 summary/);
@@ -51,7 +59,7 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   assert.match(home, /data-report-queue/);
   assert.match(home, /data-learning-practice/);
   const inline = (await send('/?profile=operations&role=analyst&astrology_profile=london&astrology_chart=d9&astrology_period=quarter&learning_track=business&learning_mode=read')).body.toString();
-  for (const copy of ['Evidence and next steps', 'London demonstration', 'D9 · Navamsa', 'Quick practice and local progress queue', 'before fixed costs?']) {
+  for (const copy of ['Resume analysis', 'London demonstration', 'D9 · Navamsa', 'Quick practice and local progress queue', 'before fixed costs?']) {
     assert.ok(inline.includes(copy), copy);
   }
   assert.match(inline, /name="astrology_profile"/);

@@ -771,3 +771,7 @@ ul { list-style: none; }
 .inline-horizon-workspace :is(select, button) { margin: .25rem 0; }
 .inline-horizon-workspace form label { overflow-wrap: anywhere; }
 .inline-horizon-workspace [hidden] { display: none; }
+.editorial-contact { position: relative; z-index: 10; padding: 2rem var(--gutter-x); text-align: center; font-size: .9rem; }
+.editorial-contact a { text-decoration: underline; text-underline-offset: .2em; }
+.inline-horizon-workspace [data-career-resume] label, .inline-horizon-workspace [data-career-languages] label { margin-block: .6rem; }
+.inline-horizon-workspace input { max-width: 100%; font: inherit; }
