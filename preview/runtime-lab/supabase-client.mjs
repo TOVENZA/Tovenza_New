@@ -22,6 +22,7 @@ export function localSupabase(url, publishableKey, fetchImpl = fetch) {
   }
   const table = '/rest/v1/tovenza_demo_records';
   return {
+    settings: () => api('/auth/v1/settings'),
     passwordSignIn: (email, password) => api('/auth/v1/token?grant_type=password', { method: 'POST', value: { email, password } }),
     user: (token) => api('/auth/v1/user', { token }),
     signOut: (token) => api('/auth/v1/logout', { token, method: 'POST' }),
@@ -29,6 +30,7 @@ export function localSupabase(url, publishableKey, fetchImpl = fetch) {
     insert: (token, kind, payload) => api(table, { token, method: 'POST', value: { kind, payload } }),
     update: (token, kind, payload) => api(table + '?kind=eq.' + encodeURIComponent(kind),
       { token, method: 'PATCH', value: { payload }, prefer: 'return=representation' }),
-    delete: (token, kind) => api(table + '?kind=eq.' + encodeURIComponent(kind), { token, method: 'DELETE', prefer: 'return=representation' })
+    delete: (token, kind) => api(table + '?kind=eq.' + encodeURIComponent(kind), { token, method: 'DELETE', prefer: 'return=representation' }),
+    deleteAll: (token, owner) => api(table + '?owner_id=eq.' + encodeURIComponent(owner), { token, method: 'DELETE' })
   };
 }

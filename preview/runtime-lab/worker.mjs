@@ -56,7 +56,7 @@ async function exportPDF(env, req, query) {
 export default {
   async fetch(req, env) {
     const { pathname: path, searchParams: query } = new URL(req.url);
-    const html = (title, body, status = 200, extraScript = '') => respond(req, page({ path, title, body, editorial: true, extraScript }), status);
+    const html = (title, body, status = 200, extraScript = '') => respond(req, page({ path, title, body, viewer: env.viewer, editorial: true, extraScript }), status);
     if (!['GET', 'HEAD'].includes(req.method)) return respond(req, 'Read-only compatibility candidate.', 405, 'text/plain', { Allow: 'GET, HEAD' });
     if (path === '/astrology/report.pdf') return exportPDF(env, req, query);
     const horizon = canonicalHorizons.get(path) || horizonRoutes.get(path);
@@ -71,7 +71,7 @@ export default {
       const content = astronomyView(query);
       return content ? html('Astronomy reference check', content) : respond(req, 'Unsupported date.', 400, 'text/plain');
     }
-    const product = productView(path, query);
+    const product = productView(path, query, Boolean(env.viewer), env.hosted);
     if (product) return html(product.title, product.body, 200, '/js/product-demo.js');
     if (path === '/foundations.html' || /^\/(?:style\.css|(?:main|motion|scroll-story|scene)\.mjs|effects\.(?:css|js)|(?:assets|css|js|media\/fonts)\/[a-z0-9.-]+\.(?:png|svg|css|js|woff2))$/.test(path)) {
       const asset = await env.ASSETS.fetch('http://assets' + path);

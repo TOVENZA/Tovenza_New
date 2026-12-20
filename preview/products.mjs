@@ -20,7 +20,7 @@ const terms = {
   assessment: ['Assessment', 'आकलन', 'Assessment']
 };
 
-export function productView(path, query, signedIn = false) {
+export function productView(path, query, signedIn = false, hosted = false) {
   const match = path.match(/^\/(career|astrology|learning)\/(workspace|report|skills\/[a-z-]+)$/);
   if (!match) return null;
   const [, area, view] = match;
@@ -39,7 +39,8 @@ export function productView(path, query, signedIn = false) {
     `<input type="hidden" name="${key}" value="${esc(value.slice(0, 60))}">`).join('');
   const url = (target, params = {}) => `${target}?${new URLSearchParams({ lang, ...params })}`;
   const filter = (controls, skip, label = t('apply'), anchor = '') => `<form class="inline-form" method="get" action="${path}${anchor}">${state(skip)}${controls}<button class="button" type="submit">${label}</button></form>`;
-  const save = (kind, data) => signedIn ? saveSampleForm(kind, data) : '<p class="small no-print"><a class="underlink" href="/sign-in">Sign in with a local test account to save this sample</a>.</p>';
+  const accountType = hosted ? 'an invited account' : 'a local test account';
+  const save = (kind, data) => signedIn ? saveSampleForm(kind, data, hosted) : `<p class="small no-print"><a class="underlink" href="/sign-in">Sign in with ${accountType} to save this sample</a>.</p>`;
   const heading = t(area);
   const body = area === 'career' ? career() : area === 'astrology' ? astrology() : learning();
   if (body === null) return null;
@@ -81,7 +82,7 @@ export function productView(path, query, signedIn = false) {
       <button class="button button--outline" type="button" data-action="reset">Clear queue</button><p role="status"></p>
       <p data-draft hidden>One useful interview habit: pair each claimed skill with one verifiable example. What evidence would make your strongest example clearer?</p>
       <noscript><p>Enable JavaScript to use the browser-session approval queue.</p></noscript></div>`;
-    return section('resume', 'Resume gap and next-role analyzer', analyzer) + section('jobs', 'Daily job source slots', jobs) + section('linkedin', 'LinkedIn draft approval queue', social + (signedIn ? save('draft', { state: 'draft' }) + save('draft', { state: 'review' }).replace('Save to local account', 'Approve saved draft') : ''));
+    return section('resume', 'Resume gap and next-role analyzer', analyzer) + section('jobs', 'Daily job source slots', jobs) + section('linkedin', 'LinkedIn draft approval queue', social + (signedIn ? save('draft', { state: 'draft' }) + save('draft', { state: 'review' }).replace(hosted ? 'Save to invite-only account' : 'Save to local account', 'Approve saved draft') : ''));
   }
 
   function astrology() {

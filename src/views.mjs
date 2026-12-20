@@ -350,7 +350,7 @@ export function authView(register, next, error = '', values = {}, readOnly = fal
   const action = register ? '/register' : '/sign-in';
   const alternate = register ? '/sign-in' : '/register';
   return `<section class="shell narrow standalone auth-area">${eyebrow('Tovenza workspace')}<h1>${title}</h1>
-    <p class="lede">${localOnly ? 'Sign in with a locally provisioned synthetic account. Public registration is disabled.' : 'Manage your profile and track enquiries in the local validation workspace.'}</p>
+    <p class="lede">${localOnly === 'hosted' ? 'Synthetic demonstration. Sign in with an invited account. Public registration is disabled.' : localOnly ? 'Sign in with a locally provisioned synthetic account. Public registration is disabled.' : 'Manage your profile and track enquiries in the local validation workspace.'}</p>
     ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
     ${readOnly ? '<p class="editorial-panel">Accounts are unavailable in this read-only preview.</p>' : ''}
     <form action="${action}" method="post" class="stack-form">
