@@ -124,3 +124,10 @@ if (document.querySelector('[data-career-resume]')) {
     status.textContent = 'Resume analysis is unavailable. Reload the page to try again.';
   });
 }
+
+if ('IntersectionObserver' in window) {
+  const wheelObserver = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle('is-visible', isIntersecting);
+  });
+  document.querySelectorAll('.sample-chart-wheel').forEach(wheel => wheelObserver.observe(wheel));
+}

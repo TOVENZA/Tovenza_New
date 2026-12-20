@@ -42,3 +42,23 @@ html.editorial body:has(.hand-layer) > :is(header, footer) { background: rgba(25
   .hand-layer { transition: none; }
   .hand-layer:is([data-hand-mode="ambient"], .is-ambient) :is(canvas, #bg-fallback) { animation: none; }
 }
+
+/* Keep the original image present underneath the WebGL intro. */
+[data-hand-mode="hero"] #bg-fallback img { opacity: .8; }
+.has-gl-hand [data-hand-mode="hero"] #bg-fallback { visibility: visible; }
+.has-gl-hand [data-hand-mode="hero"] canvas { animation: glass-focus-in 840ms cubic-bezier(.22, 1, .36, 1) both; }
+.has-gl-hand [data-hand-mode="hero"].is-ambient canvas { animation: hand-ambient-drift 18s ease-in-out infinite alternate; }
+@keyframes glass-focus-in { from { opacity: .18; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .has-gl-hand [data-hand-mode="hero"] canvas { animation: none; }
+}
+:root:not(.has-gl-hand) [data-hand-mode="hero"]:not(.is-ambient) #bg-fallback img {
+  animation: hand-photo-breathe 6s ease-in-out infinite;
+}
+@keyframes hand-photo-breathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.015); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.has-gl-hand) [data-hand-mode="hero"] #bg-fallback img { animation: none; }
+}

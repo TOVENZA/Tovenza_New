@@ -101,7 +101,10 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
       <div><dt>UTC</dt><dd>${profile.utc}</dd></div>
       </dl><p>Time zone and coordinates come from a fixed place lookup. The angles are illustrative fixtures. D9 multiplies fixture angles by nine modulo 360 and uses whole-sign counting from the transformed ascendant. No verified ephemeris generated these results.</p>`;
     const indicators = demoChartIndicators(profile);
+    const wheel = `<div class="sample-chart-wheel" aria-hidden="true"><span>D${division}</span><ol>${Array.from({ length: 12 }, (_, index) =>
+      `<li><b>${index + 1}</b><small>${esc(placements.filter(({ house }) => house === index + 1).map(({ planet }) => planet.slice(0, 2)).join(' '))}</small></li>`).join('')}</ol></div>`;
     const chart = `<h3>D${division} · ${division === 1 ? 'Kundli' : 'Navamsa'}</h3>
+      ${wheel}
       <table class="placements"><thead><tr><th scope="col">Planet</th><th scope="col">Sign</th><th scope="col">House</th><th scope="col">Degree</th></tr></thead>
       <tbody>${placements.map(({ planet, sign, house, degree }) => `<tr><th scope="row">${planet}</th><td>${sign}</td><td>${house}</td><td>${degree}°</td></tr>`).join('')}</tbody></table>
       <h3>Raj Yoga and strength</h3><p>Illustrative D1 conjunction rule: check whether distinct rulers of angular houses (1, 4, 7, 10) and trinal houses (5, 9) share a sign. ${esc(indicators.candidates.join('; ') || 'No candidate in this fixture.')}</p>

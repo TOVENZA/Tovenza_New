@@ -455,7 +455,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         float scale = uMaxBlurPx / 60.0;
         float themeMix = clamp(uThemeMix, 0.0, 1.0);
         float pressFocus = clamp(uPressFocus, 0.0, 1.0);
-        float pressSharp = smoothstep(0.0, 0.92, pressFocus);
+        float pressSharp = smoothstep(0.0, 0.92, pressFocus) * 0.73;
         vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
 
         // Click-hold tempered-glass refraction ripple (pure colorless UV light-bending distortion)
@@ -484,6 +484,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
             float localWipe = trailStrength * pow(smoothstep(135.0, 10.0, trailDistPx), 1.35);
             wipeFactor = max(wipeFactor, localWipe);
           }
+        }
+        float printRidges = 0.0;
+        if (pressFocus > 0.001) {
+          vec2 touch = (vUv - uRippleOrigin) * uResolution;
+          float printRadius = length(vec2(touch.x * 1.22 + touch.y * .24, touch.y * .86));
+          float printWindow = 1.0 - smoothstep(12.0, 46.0, printRadius);
+          printRidges = pow(.5 + .5 * cos(printRadius * 1.32), 3.0) * printWindow * pressFocus;
+          wipeFactor = max(wipeFactor, printWindow * pressFocus * .92);
         }
         wipeFactor = clamp(wipeFactor, 0.0, 1.0);
         float frostSoften = mix(1.0 - 0.82 * wipeFactor, 0.0, pow(pressSharp, 0.72));
@@ -546,6 +554,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         skinRgb = acesFilmicToneMap(max(skinRgb, 0.0));
 
         vec3 color = mix(pool, skinRgb, coverage);
+        color = mix(color, vec3(.43, .61, .65), printRidges * .095);
 
         // Subtle diagonal softbox specular across the glass hand surface
         vec2 sweepShift = (uPointer - 0.5) * 0.34;

@@ -16,6 +16,36 @@ import { modalFocus } from './dialog.js';
   const hand = document.querySelector('.hand-layer');
   const cursor = document.querySelector('.press-cursor');
   const cue = document.querySelector('.cue');
+  const hero = cue?.closest('.hero');
+  const cueKey = 'tovenza:press-hint-seen';
+  try { if (sessionStorage.getItem(cueKey)) cue?.classList.add('is-gone'); } catch {}
+  function dismissCue() {
+    if (!cue || cue.classList.contains('is-gone')) return;
+    cue.classList.add('is-gone');
+    cue.setAttribute('aria-hidden', 'true');
+    try { sessionStorage.setItem(cueKey, '1'); } catch {}
+  }
+  let pressFrom = 0, pressTo = 0, pressStarted = 0;
+  let pointerLeanX = 0, pointerLeanY = 0;
+
+  function pressAmount(now) {
+    const fraction = Math.min(1, Math.max(0, (now - pressStarted) / 600));
+    if (fraction === 1 || pressFrom === pressTo) return pressTo;
+    let low = 0, high = 1;
+    for (let i = 0; i < 12; i++) {
+      const t = (low + high) * .5, u = 1 - t;
+      const x = 3 * u * u * t * .22 + 3 * u * t * t * .36 + t * t * t;
+      if (x < fraction) low = t; else high = t;
+    }
+    return pressFrom + (pressTo - pressFrom) * (1 - (1 - (low + high) * .5) ** 3);
+  }
+
+  function easePress(next) {
+    const now = performance.now();
+    pressFrom = pressAmount(now);
+    pressTo = next;
+    pressStarted = now;
+  }
   const progressBar = document.querySelector('.story-progress i');
   let lastScrollMotion = -Infinity;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -51,7 +81,6 @@ import { modalFocus } from './dialog.js';
   const PEEL_DAMPING_RATIO = 1.04;
 
   // Wrist-pivot 3D parallax (lower wrist pivot y = -0.42 in plate space)
-  const WRIST_PIVOT_Y = -0.42;
   const MAX_ROLL_PARALLAX = 0.056; // ~3.2 deg (within 2.5 - 3.5 deg)
   const MAX_PITCH_PARALLAX = 0.052; // ~3.0 deg (within 2.5 - 3.5 deg)
 
@@ -102,7 +131,6 @@ import { modalFocus } from './dialog.js';
     y: createSpring(0.0, 145, 1.0),
     z: createSpring(reducedInitial ? -0.18 : ENTRANCE_START_Z, PEEL_STIFFNESS, PEEL_DAMPING_RATIO),
     scale: createSpring(1.0, PEEL_STIFFNESS, PEEL_DAMPING_RATIO),
-    pressFocus: createSpring(0.0, PEEL_STIFFNESS, PEEL_DAMPING_RATIO),
     pointerActive: createSpring(0.0, 95, 1.0),
     roll: createSpring(0.0, 115, 1.0),
     pitch: createSpring(0.0, 115, 1.0),
@@ -360,15 +388,19 @@ import { modalFocus } from './dialog.js';
       if (pointer.active) {
         moveRoll = -pointer.nx * MAX_ROLL_PARALLAX;
         movePitch = pointer.ny * MAX_PITCH_PARALLAX;
-        // Anchor horizontal translation at wrist pivot (y = -0.42) so fingertips sweep ~2x center
-        moveX = -WRIST_PIVOT_Y * Math.sin(moveRoll) + pointer.nx * 0.004;
-        moveY = pointer.ny * 0.018;
+
       }
 
-      // 4.5s subtle living-breath cadence (~0.003 vertical rise/fall & ~0.003 micro-scale pulse)
-      const breathPhase = (elapsedSec * Math.PI * 2) / 4.5;
+      const pointerLength = Math.max(1, Math.hypot(pointer.nx, pointer.ny));
+      const leanAlpha = 1 - Math.pow(.94, dt * 60);
+      const plateHeight = Math.max(1, uniforms?.uPlateSize?.value.y ?? vh);
+      pointerLeanX += ((pointer.active ? pointer.nx * 10 / pointerLength : 0) - pointerLeanX) * leanAlpha;
+      pointerLeanY += ((pointer.active ? pointer.ny * 10 / pointerLength : 0) - pointerLeanY) * leanAlpha;
+      moveX = pointerLeanX / plateHeight;
+      moveY = pointerLeanY / plateHeight;
+      const breathPhase = (elapsedSec * Math.PI * 2) / 6;
       const livingBreathY = Math.sin(breathPhase) * 0.006;
-      livingBreathScale = Math.sin(breathPhase - 0.35) * 0.008;
+      livingBreathScale = .015 * (1 - Math.cos(breathPhase)) * .5;
 
       breathX = Math.sin(elapsedSec * 0.55) * 0.0035;
       breathY = Math.cos(elapsedSec * 0.42) * 0.004 + livingBreathY;
@@ -381,19 +413,16 @@ import { modalFocus } from './dialog.js';
     if (isPressing) {
       setSpringDynamics(springs.z, PRESS_STIFFNESS, PRESS_DAMPING_RATIO);
       setSpringDynamics(springs.scale, PRESS_STIFFNESS, PRESS_DAMPING_RATIO);
-      setSpringDynamics(springs.pressFocus, PRESS_STIFFNESS, PRESS_DAMPING_RATIO);
       setSpringDynamics(springs.y, 520, 0.96);
     } else {
       const wheelActive = scrollPressEnergy > 0.08;
       setSpringDynamics(springs.z, wheelActive ? 220 : PEEL_STIFFNESS, PEEL_DAMPING_RATIO);
       setSpringDynamics(springs.scale, PEEL_STIFFNESS, PEEL_DAMPING_RATIO);
-      setSpringDynamics(springs.pressFocus, PEEL_STIFFNESS, PEEL_DAMPING_RATIO);
       setSpringDynamics(springs.y, 135, 1.0);
     }
 
-    const activeZ = isPressing
-      ? PRESS_Z_TARGET
-      : lerp(pose.z + breathZ + entranceZOffset, WHEEL_PRESS_Z, clamp(scrollPressEnergy, 0, 1));
+    const press = reduced ? 0 : pressAmount(performance.now());
+    const activeZ = lerp(lerp(pose.z + breathZ + entranceZOffset, WHEEL_PRESS_Z, clamp(scrollPressEnergy, 0, 1)), PRESS_Z_TARGET, press);
 
     const coupledY = reduced ? 0 : trailingLagY;
 
@@ -420,7 +449,6 @@ import { modalFocus } from './dialog.js';
     const pointerVisible = !reduced && pointerClient.active && !pointerClient.isTouch;
     setSpringDynamics(springs.pointerActive, pointerVisible ? 160 : 42, 1.0);
     springs.pointerActive.target = pointerVisible ? 1.0 : 0.0;
-    springs.pressFocus.target = !reduced && !isModalOpen && isPressing ? 1.0 : 0.0;
 
     if (isModalOpen) {
       // Smoothly hide the hand (~220ms) while #signup-modal is open
@@ -434,7 +462,7 @@ import { modalFocus } from './dialog.js';
     springs.x.target = pose.x + moveX + breathX + leanX;
     springs.y.target = pose.y + moveY + breathY + coupledY + leanY;
     springs.z.target = activeZ;
-    springs.scale.target = !reduced ? (isPressing ? PRESS_SCALE_TARGET : pose.scale) + livingBreathScale : 1.0;
+    springs.scale.target = !reduced ? lerp(pose.scale + livingBreathScale, PRESS_SCALE_TARGET, press) : 1.0;
     springs.roll.target = clamp(pose.roll + moveRoll + breathRoll + leanRoll, -0.209, 0.209);
     springs.pitch.target = clamp(pose.pitch + movePitch + breathPitch + leanPitch, -0.14, 0.14);
     springs.themeMix.target = pose.themeMix;
@@ -490,7 +518,7 @@ import { modalFocus } from './dialog.js';
       uniforms.uPointerActive.value = clamp(springs.pointerActive.value, 0, 1);
     }
     if (uniforms.uPressFocus) {
-      uniforms.uPressFocus.value = clamp(springs.pressFocus.value, 0, 1);
+      uniforms.uPressFocus.value = reducedMotionQuery.matches || isModalOpen ? 0 : pressAmount(performance.now());
     }
     if (uniforms.uHandRoll) {
       uniforms.uHandRoll.value = springs.roll.value;
@@ -773,7 +801,11 @@ import { modalFocus } from './dialog.js';
 
   function startGrab(clientX, clientY, pointerId, pointerType) {
     isPressing = true;
-    if (window.scrollY < (sectionBounds[1]?.top ?? window.innerHeight)) cue?.classList.add('is-gone');
+    easePress(1);
+    if (window.scrollY < (sectionBounds[1]?.top ?? window.innerHeight)) {
+      dismissCue();
+      hero?.classList.add('is-hand-pressed');
+    }
     cursor?.classList.toggle('is-held', cursorVisible);
     dragMoved = false;
     hasDragSettling = false;
@@ -807,6 +839,8 @@ import { modalFocus } from './dialog.js';
       hasDragSettling = true;
     }
     isPressing = false;
+    easePress(0);
+    hero?.classList.remove('is-hand-pressed');
     cursor?.classList.remove('is-held');
     isMouseDragging = false;
     activePointerId = null;
@@ -986,6 +1020,7 @@ import { modalFocus } from './dialog.js';
     if (hand?.dataset.handMode !== 'hero') return;
     const boundary = sectionBounds[1]?.top ?? window.innerHeight;
     const sy = window.scrollY;
+    if (sy >= boundary - 1) dismissCue();
     hand.classList.toggle('is-ambient', sy >= boundary - window.innerHeight * .28);
     if (progressBar) progressBar.style.transform = `scaleX(${clamp(sy / Math.max(maxScroll, 1), 0, 1)})`;
     const active = sections[getScrollProgress().index]?.id || 'hero';
@@ -1021,7 +1056,6 @@ import { modalFocus } from './dialog.js';
       stepSpring(springs.y, subDt);
       stepSpring(springs.z, subDt);
       stepSpring(springs.scale, subDt);
-      stepSpring(springs.pressFocus, subDt);
       stepSpring(springs.pointerActive, subDt);
       stepSpring(springs.roll, subDt);
       stepSpring(springs.pitch, subDt);

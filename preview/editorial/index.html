@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css?v=20">
-  <link rel="stylesheet" href="/css/shell.css?v=25">
+  <link rel="preload" as="image" href="/assets/hand-mask.png" fetchpriority="high">
+  <link rel="stylesheet" href="/css/shell.css?v=26">
   <link rel="stylesheet" href="/css/hand.css">
   <link rel="stylesheet" href="/effects.css">
   <link rel="stylesheet" href="/css/continuity.css">
@@ -18,6 +19,24 @@
 <body>
   <a href="/" class="brand-logo" aria-label="TOVENZA"><img src="/assets/tovenza-logo.svg" alt="TOVENZA" /></a>
   <!-- shared-hand -->
+  <div class="noise-pill-wrap signup-wrap">
+      <span class="noise-orbs" aria-hidden="true">
+        <span class="noise-orb noise-orb-1"></span>
+        <span class="noise-orb noise-orb-2"></span>
+        <span class="noise-orb noise-orb-3"></span>
+        <span class="noise-shimmer"></span>
+        <svg class="noise-grain" width="100%" height="100%" aria-hidden="true">
+          <filter id="pill-noise-signup">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#pill-noise-signup)" />
+        </svg>
+      </span>
+      <span class="noise-glint" aria-hidden="true"></span>
+      <button type="button" class="noise-pill-btn signup-tab" aria-haspopup="dialog" aria-controls="signup-modal"><span class="pill-dot" aria-hidden="true"></span><span>Signup</span><span class="pill-arrow-right" aria-hidden="true">→</span></button>
+    </div>
+
+
 
   <main id="page-content">
     <header class="hero">
@@ -35,6 +54,7 @@
       </svg>
     </h1>
       <p class="tagline">BUILT TO ENDURE.</p>
+      <p class="cue">Press &amp; hold</p>
       <div class="noise-pill-wrap scroll-cue explore-wrap">
       <span class="noise-orbs" aria-hidden="true">
         <span class="noise-orb noise-orb-1"></span>
@@ -62,31 +82,11 @@
     </div>
   </section>
   <footer class="editorial-contact">
-    <p>© 2026 TOVENZA</p>
+    <div class="footer-signature"><span class="fingerprint-mark" aria-hidden="true"></span><div><a href="/" aria-label="TOVENZA home"><img src="/assets/tovenza-logo.svg" alt="TOVENZA" width="132" height="28"></a><p>© 2026 TOVENZA</p></div></div>
     <nav aria-label="Footer"><a href="/contact">Contact</a><a href="/search">Search</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
     <a href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a>
   </footer>
 
-  <div class="noise-pill-wrap signup-wrap">
-      <span class="noise-orbs" aria-hidden="true">
-        <span class="noise-orb noise-orb-1"></span>
-        <span class="noise-orb noise-orb-2"></span>
-        <span class="noise-orb noise-orb-3"></span>
-        <span class="noise-shimmer"></span>
-        <svg class="noise-grain" width="100%" height="100%" aria-hidden="true">
-          <filter id="pill-noise-signup">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#pill-noise-signup)" />
-        </svg>
-      </span>
-      <span class="noise-glint" aria-hidden="true"></span>
-      <button type="button" class="noise-pill-btn signup-tab" aria-haspopup="dialog" aria-controls="signup-modal"><span class="pill-dot" aria-hidden="true"></span><span>Signup</span><span class="pill-arrow-right" aria-hidden="true">→</span></button>
-    </div>
-
-  <div id="site-chrome">
-    <p class="cue">Press &amp; hold</p>
-  </div>
   <div class="press-cursor" aria-hidden="true"><span></span><b>Hold</b></div>
   <div class="story-progress" aria-hidden="true"><i></i></div>
 
