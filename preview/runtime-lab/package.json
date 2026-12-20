@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "esbuild": "0.28.2",
+    "pdf-lib": "1.17.1",
+    "workerd": "1.20261217.1"
+  },
+  "name": "tovenza-runtime-lab",
+  "private": true
+}

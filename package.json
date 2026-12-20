@@ -13,5 +13,8 @@
     "build:stationery": "mkdir -p data && swiftc -module-cache-path data/stationery-module-cache preview/stationery.swift -o data/compose-stationery",
     "admin": "node --env-file-if-exists=.env src/admin.mjs",
     "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19"
   }
 }

@@ -5,6 +5,7 @@ import { approvedHorizonsView, canonicalHorizons, horizonRoutes, renderHomeCompo
 
 import { productView } from './products.mjs';
 import { localDataRoute } from './local-data.mjs';
+import { astronomyView } from './astronomy.mjs';
 import { sendStationeryReport } from './stationery.mjs';
 
 const editorial = new URL('./editorial/', import.meta.url);
@@ -88,6 +89,10 @@ export async function previewRoute(req, res, path, origin, context = {}) {
   if (path === '/ventures') return html('Horizons', approvedHorizonsView());
   const query = new URL(req.url, origin).searchParams;
   if (path === '/astrology/report.pdf') return sendStationeryReport(req, res, query, html, context.limited);
+  if (path === '/astrology/astronomy') {
+    const view = astronomyView(query);
+    return view ? html('Astronomy reference check', view) : html('Unsupported reference date', errorView(400, 'Choose one of the fixed reference dates.', '/astrology/astronomy', 'Back to astronomy'), 400);
+  }
   const product = productView(path, query, Boolean(context.viewer));
   if (product) return html(product.title, product.body, 200, '/js/product-demo.js');
   const horizon = canonicalHorizons.get(path) || horizonRoutes.get(path);

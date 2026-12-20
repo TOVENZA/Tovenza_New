@@ -125,7 +125,7 @@ export function productView(path, query, signedIn = false) {
       const occupants = placements.filter(({ house }) => house === i + 1).map(({ planet }) => planet);
       return `<li><strong>House ${i + 1}</strong><span>${esc(occupants.join(', ') || 'Empty')}</span></li>`;
     }).join('') + '</ol>';
-    return section('profile', 'Saved synthetic DOB profile',
+    return '<p><a class="underlink" href="/astrology/astronomy">Open the astronomical reference check</a></p>' + section('profile', 'Saved synthetic DOB profile',
       filter(select('Synthetic profile', 'profile', Object.fromEntries(Object.entries(chartProfiles).map(([id, value]) => [id, value.name])), profileKey) +
         select('Chart', 'chart', { d1: 'D1 · Kundli', d9: 'D9 · Navamsa' }, division === 1 ? 'd1' : 'd9'),
       ['profile', 'chart'], 'Generate demo chart', '#chart') +
