@@ -44,6 +44,18 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   assert.match(home, /id="career"[^>]*>[\s\S]*?Resume gap and next-role analyzer[\s\S]*?Daily job source slots[\s\S]*?LinkedIn draft approval queue/);
   assert.match(home, /action="\/#resume"/);
   assert.match((await send('/?profile=operations&role=analyst')).body.toString(), /Evidence and next steps/);
+  assert.match(home, /data-hand-mode="hero"/);
+  assert.equal((home.match(/class="inline-horizon-workspace"/g) || []).length, 3);
+  assert.match(home, /Synthetic DOB profile and D1\/D9 summary/);
+  assert.match(home, /Career-linked sample timing windows/);
+  assert.match(home, /data-report-queue/);
+  assert.match(home, /data-learning-practice/);
+  const inline = (await send('/?profile=operations&role=analyst&astrology_profile=london&astrology_chart=d9&astrology_period=quarter&learning_track=business&learning_mode=read')).body.toString();
+  for (const copy of ['Evidence and next steps', 'London demonstration', 'D9 · Navamsa', 'Quick practice and local progress queue', 'before fixed costs?']) {
+    assert.ok(inline.includes(copy), copy);
+  }
+  assert.match(inline, /name="astrology_profile"/);
+  assert.match(inline, /name="learning_mode"/);
   for (const [path, copy] of [
     ['/contact', 'mailto:support.tovenza@gmail.com'],
     ['/search?q=career', 'href="/ventures/career"'],
@@ -65,7 +77,10 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   assert.equal((await send('/account')).headers.location, '/sign-in');
   assert.match((await send('/sign-in')).body.toString(), /Synthetic demonstration.*Public registration is disabled/);
   for (const path of ['/career/workspace', '/astrology/workspace', '/learning/workspace']) {
-    assert.match((await send(path)).body.toString(), /Synthetic demonstration/);
+    const workspace = (await send(path)).body.toString();
+    assert.match(workspace, /Synthetic demonstration/);
+    assert.match(workspace, /data-hand-mode="ambient"/);
+    assert.match(workspace, /id="glass-canvas"/);
   }
   const pdf = await send('/astrology/report.pdf?lang=hi');
   assert.equal(pdf.status, 200);

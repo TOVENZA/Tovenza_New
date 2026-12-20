@@ -25,6 +25,11 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
   if (!match) return null;
   const [, area, view] = match;
   if (view === 'report' && area !== 'astrology' || view.startsWith('skills/') && area !== 'learning') return null;
+  const incoming = query;
+  const prefix = inline && area !== 'career' ? area + '_' : '';
+  if (prefix) query = new URLSearchParams([...incoming]
+    .filter(([key]) => key.startsWith(prefix))
+    .map(([key, value]) => [key.slice(prefix.length), value]));
   const languages = { en: 'English', hi: 'हिन्दी', ...(area === 'learning' ? { hinglish: 'Hinglish' } : {}), all: 'All Languages' };
   const requested = query.get('lang') || 'en';
   const lang = pick(languages, requested) ? requested : 'en';
@@ -34,11 +39,12 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
     const index = { en: 0, hi: 1, hinglish: 2 }[lang];
     return `<span lang="${lang === 'hinglish' ? 'hi-Latn' : lang}">${parts[index]}</span>`;
   };
-  const state = (skip) => [...query].filter(([key]) =>
-    ['lang', 'profile', 'role', 'period', 'chart', 'track', 'level', 'mode', 'jobs'].includes(key) && !skip.includes(key)).map(([key, value]) =>
+  const keys = /^(?:(?:astrology|learning)_)?(?:lang|profile|role|period|chart|track|level|mode|jobs)$/;
+  const state = (skip) => [...incoming].filter(([key]) =>
+    keys.test(key) && !skip.some(name => key === prefix + name)).map(([key, value]) =>
     `<input type="hidden" name="${key}" value="${esc(value.slice(0, 60))}">`).join('');
   const url = (target, params = {}) => `${target}?${new URLSearchParams({ lang, ...params })}`;
-  const filter = (controls, skip, label = t('apply'), anchor = '') => `<form class="inline-form" method="get" action="${inline ? '/' : path}${anchor || (inline ? '#career' : '')}">${state(skip)}${controls}<button class="button" type="submit">${label}</button></form>`;
+  const filter = (controls, skip, label = t('apply'), anchor = '') => `<form class="inline-form" method="get" action="${inline ? '/' : path}${anchor || (inline ? '#' + (area === 'learning' ? 'learning-and-business' : area) : '')}">${state(skip)}${controls.replace(/ name="([a-z]+)"/g, (_, key) => ` name="${prefix}${key}"`)}<button class="button" type="submit">${label}</button></form>`;
   const accountType = hosted ? 'an invited account' : 'a local test account';
   const save = (kind, data) => inline ? `<p><a class="underlink" href="${esc(url(path, data))}">Open this selection in the Career workspace to save it</a>.</p>` :
     signedIn ? saveSampleForm(kind, data, hosted) : `<p class="small no-print"><a class="underlink" href="/sign-in">Sign in with ${accountType} to save this sample</a>.</p>`;
@@ -49,7 +55,7 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
   const languageForm = filter(select(t('language'), 'lang', languages, lang), ['lang']);
   if (inline) return {
     title: terms[area][0],
-    body: `<div class="inline-career-workspace">${notice}${languageForm}${body}<p><a class="underlink" href="${path}">Open the full Career workspace</a></p></div>`
+    body: `<div class="inline-horizon-workspace">${notice}${languageForm}${body}<p><a class="underlink" href="${esc(url(path, Object.fromEntries([...query].filter(([key]) => keys.test(key) && !key.includes('_')))))}">Open the full ${area === 'learning' ? 'Learning &amp; Business' : area === 'astrology' ? 'Astrology' : 'Career'} workspace</a></p></div>`
   };
   return {
     title: terms[area][0],
@@ -117,6 +123,29 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
     const now = new Date();
     const span = quarterly ? 3 : 6;
     const anchorMonth = Math.floor(now.getUTCMonth() / span) * span;
+    if (inline) {
+      const windows = [0, span, span * 2].map((months, i) => {
+        const start = new Date(Date.UTC(now.getUTCFullYear(), anchorMonth + months));
+        const end = new Date(Date.UTC(now.getUTCFullYear(), anchorMonth + months + span - 1));
+        const action = ['Review the transferable evidence in the Career analyzer.', 'Choose a priority gap and plan a sample practice task.', 'Compare your evidence with the target role again.'][i];
+        return `<li><strong>${start.toISOString().slice(0, 7)} to ${end.toISOString().slice(0, 7)}</strong><p>${action}</p></li>`;
+      }).join('');
+      const chartControls = select('Synthetic DOB profile', 'profile', Object.fromEntries(Object.entries(chartProfiles).map(([id, value]) => [id, value.name])), profileKey) +
+        select('Chart', 'chart', { d1: 'D1 · Kundli', d9: 'D9 · Navamsa' }, division === 1 ? 'd1' : 'd9');
+      const reportURL = esc(url('/astrology/report.pdf', { profile: profileKey, chart: 'd' + division }));
+      return section('astrology-chart', 'Synthetic DOB profile and D1/D9 summary',
+        filter(chartControls, ['profile', 'chart'], 'Generate demo chart', '#astrology-chart') + summary + chart, 'h3') +
+        section('astrology-timing', 'Career-linked sample timing windows',
+          '<p>Planning prompts from the synthetic Career demo. No astrological prediction is made. <a href="#resume">Open the inline Career analyzer</a>.</p>' +
+          filter(select('Time view', 'period', { half: 'Six-month', quarter: 'Quarterly' }, quarterly ? 'quarter' : 'half'), ['period'], 'Update timing', '#astrology-timing') +
+          `<ul class="sample-cards">${windows}</ul>`, 'h3') +
+        section('astrology-queue', 'Sample PDF report queue',
+          `<div data-report-queue data-profile="${esc(profileKey)}" data-chart="d${division}" data-lang="${esc(lang)}">
+            <button type="button" data-queue="add">Queue this sample PDF</button>
+            <button type="button" data-queue="clear">Clear report queue</button>
+            <p role="status"></p><ul data-queue-list></ul><a href="${reportURL}">Download this sample PDF</a>
+          </div>`, 'h3');
+    }
     const prompts = ['Review the evidence for a choice.', 'Compare two practical options.', 'Identify a decision you can revisit.', 'Reflect on what changed.'];
     const timeline = list(Array.from({ length: 120 / span + 1 }, (_, i) => {
       const months = i * span - 60;
@@ -156,6 +185,23 @@ export function productView(path, query, signedIn = false, hosted = false, inlin
     const track = pick(tracks, trackKey);
     if (!track) return '<p role="alert">Unknown learning track. <a class="underlink" href="/learning/workspace">Choose a track</a>.</p>';
     const modes = filter(select('Display mode', 'mode', { read: t('read').replace(/<[^>]+>/g, ''), visual: t('visual').replace(/<[^>]+>/g, '') }, mode), ['mode'], t('apply'), '#learning-content');
+    if (inline) {
+      const cards = track.levels.map(({ title, action, rubric }, i) =>
+        `<li><strong>${esc(title)}</strong><p>${esc(action)}</p><p>${esc(rubric)}</p>${mode === 'visual' ? `<progress max="3" value="${i + 1}" aria-label="Pathway step ${i + 1} of 3"></progress>` : ''}</li>`).join('');
+      const economics = trackKey === 'business';
+      const prompt = economics ? 'A sample sale is 100 units and its direct cost is 60. What is the contribution before fixed costs?' : 'Which example gives a reviewer evidence for a work result?';
+      const choices = economics ? ['40 units', '60 units'] : ['I reduced processing time by 20% in the sample report.', 'I am good at working quickly.'];
+      return section('learning-content', 'Guided skill pathways', filter(
+        select('Track', 'track', Object.fromEntries(Object.entries(tracks).map(([key, item]) => [key, item.label])), trackKey) +
+        select('Display mode', 'mode', { read: 'Read-only', visual: 'Visual + Read' }, mode),
+        ['track', 'mode'], 'Show pathway', '#learning-content') + `<ul class="sample-cards">${cards}</ul>`, 'h3') +
+        section('learning-practice', 'Quick practice and local progress queue', `<div data-learning-practice data-track="${esc(trackKey)}">
+          <p>${esc(prompt)}</p>
+          ${choices.map((choice, i) => `<button type="button" data-practice-answer="${i}">${esc(choice)}</button>`).join(' ')}
+          <p role="status"></p><button type="button" data-progress="save" disabled>Queue completed practice</button>
+          <button type="button" data-progress="clear">Clear local progress</button><ul data-progress-list></ul>
+        </div>`, 'h3');
+    }
     if (depth) {
       const level = track.levels.find(({ slug }) => slug === depth);
       if (!level) return null;

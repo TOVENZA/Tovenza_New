@@ -13,6 +13,9 @@ import { modalFocus } from './dialog.js';
     document.querySelector('#page-content > .hero'),
     ...document.querySelectorAll('#page-content > .section')
   ].filter(Boolean);
+  const hand = document.querySelector('.hand-layer');
+  let sectionBounds = [];
+  let maxScroll = 0;
 
   const counterEl = document.querySelector('#site-chrome .footer-row > span:first-child');
   const wordmarkEl = document.querySelector('.hero .wordmark');
@@ -50,7 +53,7 @@ import { modalFocus } from './dialog.js';
   const DRAG_SCROLL_GAIN = 1.15;
   const GLASS_INERTIA_DECAY = 2.6;
   const HAND_LAG_TAU = 0.06;
-  const INTERACTIVE_SELECTOR = 'a, button, input, textarea, select, [role="button"], .noise-pill-wrap, .noise-pill-btn, .explore-tab, .signup-tab, .home-tab, .horizons-tab, .foundation-card, .section--career, #foundation-modal, #signup-modal, #menu-overlay';
+  const INTERACTIVE_SELECTOR = 'a, button, input, textarea, select, [role="button"], .noise-pill-wrap, .noise-pill-btn, .explore-tab, .signup-tab, .home-tab, .horizons-tab, .foundation-card, .section--inline, #foundation-modal, #signup-modal, #menu-overlay';
 
   function createSpring(initialValue, stiffness, dampingRatio = 1.0) {
     return {
@@ -148,7 +151,7 @@ import { modalFocus } from './dialog.js';
   }
 
   function getMaxScroll() {
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return maxScroll;
   }
 
   function getNearestSectionTop(sy) {
@@ -156,7 +159,7 @@ import { modalFocus } from './dialog.js';
     let bestTop = 0;
     let bestDist = Infinity;
     for (let i = 0; i < sections.length; i++) {
-      const top = clamp(sections[i].offsetTop, 0, getMaxScroll());
+      const top = clamp(sectionBounds[i].top, 0, maxScroll);
       const dist = Math.abs(top - sy);
       if (dist < bestDist) {
         bestDist = dist;
@@ -171,19 +174,19 @@ import { modalFocus } from './dialog.js';
 
     const vh = Math.max(window.innerHeight, 1);
     const viewCenter = window.scrollY + vh * 0.5;
-    const centers = sections.map((el) => el.offsetTop + el.offsetHeight * 0.5);
+    const centers = sectionBounds;
 
-    if (viewCenter <= centers[0]) {
+    if (viewCenter <= centers[0].center) {
       return { index: 0, floatPos: 0 };
     }
     const lastIdx = centers.length - 1;
-    if (viewCenter >= centers[lastIdx]) {
+    if (viewCenter >= centers[lastIdx].center) {
       return { index: lastIdx, floatPos: lastIdx };
     }
 
     for (let i = 0; i < lastIdx; i++) {
-      const c0 = centers[i];
-      const c1 = centers[i + 1];
+      const c0 = centers[i].center;
+      const c1 = centers[i + 1].center;
       if (viewCenter >= c0 && viewCenter <= c1) {
         const span = Math.max(c1 - c0, 1);
         const t = (viewCenter - c0) / span;
@@ -446,11 +449,9 @@ import { modalFocus } from './dialog.js';
     const scrollLiftY = reduced ? 0 : heroScrollT * vh * 0.16;
     const pushPx = -(scrollLiftY + dragLiftY);
     const frostT = reduced ? 0 : smoothstep01(heroScrollT);
-    const frostBlur = frostT * 10.0;
     const frostOpacity = 1.0 - frostT * 0.78;
 
     rootEl.style.setProperty('--hero-push-y', `${pushPx.toFixed(2)}px`);
-    rootEl.style.setProperty('--hero-frost-blur', `${frostBlur.toFixed(2)}px`);
     rootEl.style.setProperty('--hero-frost-opacity', frostOpacity.toFixed(3));
     const isPushing = !reduced && heroScrollT > 0.004;
     if (wordmarkEl) {
@@ -548,6 +549,19 @@ import { modalFocus } from './dialog.js';
     detentTimer: 0
   }));
 
+  function measureLayout() {
+    sectionBounds = sections.map((el) => ({ top: el.offsetTop, center: el.offsetTop + el.offsetHeight * 0.5 }));
+    maxScroll = Math.max(0, rootEl.scrollHeight - window.innerHeight);
+    for (const group of noisePillGroups) {
+      const rect = group.wrap.getBoundingClientRect();
+      group.bounds = {
+        left: rect.left - group.magX.value, right: rect.right - group.magX.value,
+        top: rect.top - group.magY.value, bottom: rect.bottom - group.magY.value,
+        scrollY: window.scrollY
+      };
+    }
+  }
+
   function updatePillProximity() {
     const reduced = reducedMotionQuery.matches;
     for (let i = 0; i < noisePillGroups.length; i++) {
@@ -564,14 +578,13 @@ import { modalFocus } from './dialog.js';
         continue;
       }
 
-      const rect = wrap.getBoundingClientRect();
-      const restLeft = rect.left - group.magX.value;
-      const restRight = rect.right - group.magX.value;
-      const restTop = rect.top - group.magY.value;
-      const restBottom = rect.bottom - group.magY.value;
+      const { left: restLeft, right: restRight, top, bottom, scrollY } = group.bounds;
+      const scrollOffset = group.role === 'explore' ? window.scrollY - scrollY : 0;
+      const restTop = top - scrollOffset;
+      const restBottom = bottom - scrollOffset;
 
-      const localX = pointerClient.x - rect.left;
-      const localY = pointerClient.y - rect.top;
+      const localX = pointerClient.x - restLeft - group.magX.value;
+      const localY = pointerClient.y - restTop - group.magY.value;
       const dxEdge = Math.max(restLeft - pointerClient.x, 0, pointerClient.x - restRight);
       const dyEdge = Math.max(restTop - pointerClient.y, 0, pointerClient.y - restBottom);
       const edgeDist = Math.hypot(dxEdge, dyEdge);
@@ -907,6 +920,7 @@ import { modalFocus } from './dialog.js';
       const sy = window.scrollY;
       const delta = sy - lastScrollY;
       lastScrollY = sy;
+      updateHandVisibility();
 
       if (!isMouseDragging && !hasDragSettling && Math.abs(delta) > 0.5) {
         const vh = Math.max(window.innerHeight, 1);
@@ -923,6 +937,8 @@ import { modalFocus } from './dialog.js';
   window.addEventListener(
     'resize',
     () => {
+      measureLayout();
+      updateHandVisibility();
       updatePillProximity();
       if (reducedMotionQuery.matches) applyStaticPose();
     },
@@ -933,6 +949,13 @@ import { modalFocus } from './dialog.js';
   let rafId = 0;
   let lastTime = 0;
   let startTime = 0;
+  let lastGlassFrame = -Infinity;
+
+  function updateHandVisibility() {
+    if (hand?.dataset.handMode !== 'hero') return;
+    const boundary = sectionBounds[1]?.top ?? window.innerHeight;
+    hand.classList.toggle('is-ambient', window.scrollY >= boundary - window.innerHeight * .28);
+  }
 
   function stopLoop() {
     if (rafId) {
@@ -979,6 +1002,10 @@ import { modalFocus } from './dialog.js';
 
     writeUniforms();
     writePillMagnetic();
+    if (hand?.dataset.handMode === 'hero' && !hand.classList.contains('is-ambient') && now - lastGlassFrame >= 32) {
+      gl?.renderFrame();
+      lastGlassFrame = now;
+    }
     rafId = requestAnimationFrame(frame);
   }
 
@@ -993,6 +1020,16 @@ import { modalFocus } from './dialog.js';
       lastTime = 0;
       rafId = requestAnimationFrame(frame);
     }
+  }
+
+  measureLayout();
+  updateHandVisibility();
+  if (window.ResizeObserver && sections.length) {
+    const observer = new ResizeObserver(() => {
+      measureLayout();
+      updateHandVisibility();
+    });
+    sections.forEach((section) => observer.observe(section));
   }
 
   document.addEventListener('visibilitychange', () => {

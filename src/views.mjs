@@ -1,6 +1,7 @@
 import { approvedHorizons, careerResources, diligence, findTopic, foundations, horizons, horizonBySlug, labels, products, statuses, transitions } from './content.mjs';
 import { payments } from './integrations.mjs';
 import release from '../package.json' with { type: 'json' };
+import { handLayer } from './hand-layout.mjs';
 
 export const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -54,13 +55,16 @@ ${origin && index ? `<link rel="canonical" href="${esc(origin + path)}"><meta pr
 <link rel="stylesheet" href="/style.css?v=${release.version}">
 ${editorial ? `<link rel="icon" type="image/svg+xml" href="/assets/tovenza-icon.svg">
 <link rel="stylesheet" href="/css/tokens.css">
-<link rel="stylesheet" href="/css/institution.css">` : ''}
+<link rel="stylesheet" href="/css/institution.css">
+<link rel="stylesheet" href="/css/hand.css">
+<script type="module" src="/js/hand-ambient.js"></script>` : ''}
 ${aperture ? `<link rel="stylesheet" href="/story.css?v=${release.version}">
 <link rel="preload" href="/media/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>` : ''}
 <script type="module" src="/main.mjs?v=${release.version}" blocking="render"></script>
 ${extraScript ? `<script type="module" src="${esc(extraScript)}"></script>` : ''}
 </head>
 <body class="${aperture ? 'aperture-page' : 'interior-page'}">
+${editorial ? handLayer() : ''}
 <a class="skip" href="#main">Skip to content</a>
 ${header(path, viewer, aperture, editorial)}
 <main id="main" tabindex="-1">${body}</main>

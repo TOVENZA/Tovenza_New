@@ -1,6 +1,7 @@
 import { approvedHorizons } from '../src/content.mjs';
 import { esc } from '../src/views.mjs';
 import { productView } from './products.mjs';
+import { renderHandBackdrop } from '../src/hand-layout.mjs';
 
 const paths = ['/career', '/astrology', '/learning'];
 const descriptions = {
@@ -15,13 +16,13 @@ export const canonicalHorizons = new Map(landings.map((horizon) => [horizon.path
 export function renderHomeComposition(template, horizon, query = new URLSearchParams()) {
   const sections = landings.map(({ slug, name, path }) => {
     const current = horizon?.slug === slug ? ' aria-current="page"' : '';
-    if (!horizon && slug === 'career') {
-      const workspace = productView('/career/workspace', query, false, false, true);
-      return `<section class="section section--career" id="career" tabindex="-1" aria-labelledby="career-h"><div class="horizon-summary"><h2 id="career-h"><a href="${path}">${esc(name)}</a></h2><p>${esc(descriptions.career)}</p></div>${workspace.body}</section>`;
+    if (!horizon) {
+      const workspace = productView(path + '/workspace', query, false, false, true);
+      return `<section class="section section--inline" id="${slug}" tabindex="-1" aria-labelledby="${slug}-h"><div class="horizon-summary"><h2 id="${slug}-h"><a href="${path}">${esc(name)}</a></h2><p>${esc(descriptions[slug])}</p></div>${workspace.body}</section>`;
     }
     return `<section class="section" id="${slug}" aria-labelledby="${slug}-h"><div class="horizon-summary"><h2 id="${slug}-h"><a href="${path}"${current}>${esc(name)}</a></h2><p>${esc(descriptions[slug])}</p></div></section>`;
   });
-  const page = template
+  const page = renderHandBackdrop(template, horizon ? 'ambient' : 'hero')
     .replace('<!-- approved-horizons -->', sections.join('\n    '))
     .replace(/<button type="button" class="noise-pill-btn signup-tab"[^>]*>(.*?)<\/button>/, (_, contents) =>
       `<a class="noise-pill-btn signup-tab" href="/sign-in">${contents.replace('>Signup<', '>Login<')}</a>`)

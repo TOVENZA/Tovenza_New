@@ -4,6 +4,7 @@ import { productView } from '../products.mjs';
 import { masterSHA256, stationeryPages } from '../stationery-content.mjs';
 import { astronomyView } from '../astronomy.mjs';
 import { authView, page } from '../../src/views.mjs';
+import { renderHandBackdrop } from '../../src/hand-layout.mjs';
 
 const types = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', jpg: 'image/jpeg' };
 const policy = "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
@@ -75,6 +76,7 @@ export default {
     if (product) return html(product.title, product.body, 200, '/js/product-demo.js');
     if (path === '/foundations.html' || /^\/(?:style\.css|(?:main|motion|scroll-story|scene)\.mjs|effects\.(?:css|js)|(?:assets|css|js|media\/fonts)\/[a-z0-9.-]+\.(?:png|svg|css|js|woff2))$/.test(path)) {
       const asset = await env.ASSETS.fetch('http://assets' + path);
+      if (asset.ok && path === '/foundations.html') return respond(req, renderHandBackdrop(await asset.text()));
       if (asset.ok) return respond(req, asset.body, 200, types[path.split('.').at(-1)] || 'text/html; charset=utf-8');
     }
     return respond(req, 'Not found', 404, 'text/plain');

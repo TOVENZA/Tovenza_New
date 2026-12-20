@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { authView, errorView, page } from '../src/views.mjs';
+import { renderHandBackdrop } from '../src/hand-layout.mjs';
 import { auditIndex, auditStates } from './design-audit.mjs';
 import { approvedHorizonsView, canonicalHorizons, horizonRoutes, renderHomeComposition } from './horizons.mjs';
 
@@ -111,7 +112,8 @@ export async function previewRoute(req, res, path, origin, context = {}) {
     throw error;
   });
   if (!source) return false;
-  const body = file === 'index.html' ? Buffer.from(renderHomeComposition(source.toString('utf8'), horizon, query)) : source;
+  const body = file === 'index.html' ? Buffer.from(renderHomeComposition(source.toString('utf8'), horizon, query)) :
+    file === 'foundations.html' ? Buffer.from(renderHandBackdrop(source.toString('utf8'))) : source;
 
   if (file?.endsWith('.html')) {
     res.setHeader('Content-Security-Policy', [

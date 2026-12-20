@@ -2,28 +2,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 (function initTovenzaGL() {
   const PLATE_ASPECT = 2720 / 1530;
-  const fallbackEl = document.getElementById('bg-fallback');
   const root = document.documentElement;
   let contextLost = false;
 
-  let canvas = document.getElementById('glass-canvas');
-  if (!canvas) {
-    canvas = document.createElement('canvas');
-    canvas.id = 'glass-canvas';
-    document.body.prepend(canvas);
-  }
-  Object.assign(canvas.style, {
-    position: 'fixed',
-    inset: '0',
-    width: '100vw',
-    height: '100vh',
-    zIndex: '1',
-    pointerEvents: 'none',
-    display: 'block'
-  });
-  if (fallbackEl) {
-    fallbackEl.style.zIndex = '0';
-  }
+  const canvas = document.getElementById('glass-canvas');
+  if (!canvas) return;
 
   let renderer;
   try {
@@ -40,7 +23,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     return;
   }
 
-  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
   const getMaxBlurCss = () => (window.innerWidth <= 768 ? 36.0 : 60.0);
 
   let dpr = getDpr();
@@ -612,8 +595,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
 
   let texturesReady = false;
-  let rafId = 0;
-  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function renderFrame() {
     if (!texturesReady || contextLost) return;
@@ -631,30 +612,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     // Pass 4: Full-res contact coupling & frosted glass composite to screen
     renderQuad(pass4Material, null);
     if (!root.classList.contains('has-gl-hand')) root.classList.add('has-gl-hand');
-  }
-
-  function stopLoop() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-  }
-
-  function tick() {
-    rafId = requestAnimationFrame(tick);
-    renderFrame();
-  }
-
-  function startLoop() {
-    if (!texturesReady || contextLost || document.hidden) return;
-    if (reducedMotionQuery.matches) {
-      stopLoop();
-      renderFrame();
-      return;
-    }
-    if (!rafId) {
-      tick();
-    }
   }
 
   function resize() {
@@ -692,23 +649,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      stopLoop();
-    } else {
-      startLoop();
-    }
+    if (!document.hidden) renderFrame();
   });
-  reducedMotionQuery.addEventListener('change', startLoop);
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    stopLoop();
     contextLost = true;
     root.classList.remove('has-gl-hand');
   });
   canvas.addEventListener('webglcontextrestored', () => {
     contextLost = false;
-    startLoop();
+    renderFrame();
   });
 
   window.tovenzaGL = { uniforms, resize, renderFrame };
@@ -735,7 +686,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       uniforms.uMaskTex.value = maskTex;
       uniforms.uDepthTex.value = depthTex;
       texturesReady = true;
-      startLoop();
+      renderFrame();
     })
     .catch((err) => {
       console.warn('[TOVENZA GL] Plate textures failed to load, keeping #bg-fallback:', err);

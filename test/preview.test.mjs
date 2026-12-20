@@ -124,7 +124,7 @@ test('the three approved Horizons reuse the exact homepage hero structure and is
   for (const path of approved) {
     const landing = await (await get(path)).text();
     assert.equal(hero(landing), hero(home), path);
-    for (const asset of ['/assets/hand-mask.png', '/js/home.js', '/js/motion.js', '/effects.js']) {
+    for (const asset of ['/assets/hand-mask.png', '/js/home.js', '/js/motion.js', '/css/hand.css']) {
       assert.ok(landing.includes(asset), path + ' ' + asset);
     }
     assert.match(landing, /id="glass-canvas"/);
