@@ -89,14 +89,14 @@ import { modalFocus } from './dialog.js';
 
   const reducedInitial = reducedMotionQuery.matches;
   const springs = {
-    x: createSpring(0.0, 105, 1.0),
+    x: createSpring(0.0, 125, 1.0),
     y: createSpring(0.0, 145, 1.0),
     z: createSpring(reducedInitial ? -0.18 : ENTRANCE_START_Z, PEEL_STIFFNESS, PEEL_DAMPING_RATIO),
     scale: createSpring(1.0, PEEL_STIFFNESS, PEEL_DAMPING_RATIO),
     pressFocus: createSpring(0.0, PEEL_STIFFNESS, PEEL_DAMPING_RATIO),
     pointerActive: createSpring(0.0, 95, 1.0),
-    roll: createSpring(0.0, 95, 1.0),
-    pitch: createSpring(0.0, 95, 1.0),
+    roll: createSpring(0.0, 115, 1.0),
+    pitch: createSpring(0.0, 115, 1.0),
     opacity: createSpring(reducedInitial ? 1.0 : 0.72, 75, 1.0),
     themeMix: createSpring(1.0, 65, 1.0),
     cardTiltX: createSpring(0.0, 95, 1.0),

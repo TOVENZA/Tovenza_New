@@ -402,6 +402,8 @@ ul { list-style: none; }
 }
 .section { position: relative; z-index: 10; min-height: calc(var(--vh) * 100); display: grid; place-items: center; }
 .section h2 { font: 400 clamp(2rem, 5vw, 4rem)/1.1 var(--font-serif); color: var(--ink-primary); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; transition: color .45s ease; }
+.horizon-summary { max-width: 34rem; margin-inline: var(--gutter-x); padding: clamp(1.25rem, 4vw, 2.5rem); text-align: center; }
+.horizon-summary p { max-width: 33ch; margin: .85rem auto 0; color: var(--ink-primary); font-size: clamp(.9375rem, 2vw, 1.0625rem); line-height: 1.65; text-wrap: pretty; }
 
 /* z20: chrome. The wrapper ignores the pointer so it can't block the page; its children accept it. */
 #site-chrome { position: fixed; inset: 0; z-index: 20; pointer-events: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }

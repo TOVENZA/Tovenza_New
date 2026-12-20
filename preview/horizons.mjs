@@ -2,6 +2,11 @@ import { approvedHorizons } from '../src/content.mjs';
 import { esc } from '../src/views.mjs';
 
 const paths = ['/career', '/astrology', '/learning'];
+const descriptions = {
+  career: 'Compare your skills with a sample role and identify practical next steps.',
+  astrology: 'Explore illustrative birth charts and see how a sample report is structured.',
+  'learning-and-business': 'Try a guided skill pathway with short lessons and practice exercises.'
+};
 const landings = approvedHorizons.map((horizon, index) => ({ ...horizon, path: paths[index] }));
 export const horizonRoutes = new Map(landings.map((horizon) => ['/ventures/' + horizon.slug, horizon]));
 export const canonicalHorizons = new Map(landings.map((horizon) => [horizon.path, horizon]));
@@ -9,7 +14,7 @@ export const canonicalHorizons = new Map(landings.map((horizon) => [horizon.path
 export function renderHomeComposition(template, horizon) {
   const sections = landings.map(({ slug, name, path }) => {
     const current = horizon?.slug === slug ? ' aria-current="page"' : '';
-    return `<section class="section" id="${slug}" aria-labelledby="${slug}-h"><h2 id="${slug}-h"><a href="${path}"${current}>${esc(name)}</a></h2></section>`;
+    return `<section class="section" id="${slug}" aria-labelledby="${slug}-h"><div class="horizon-summary"><h2 id="${slug}-h"><a href="${path}"${current}>${esc(name)}</a></h2><p>${esc(descriptions[slug])}</p></div></section>`;
   });
   const page = template
     .replace('<!-- approved-horizons -->', sections.join('\n    '))

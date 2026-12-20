@@ -480,6 +480,17 @@ function legalArticle(kicker, title, intro, sections, backHref, backText) {
 }
 
 export function privacyView(editorial = false) {
+  if (editorial === 'hosted') return legalArticle('DPDP Privacy Notice', 'Privacy Notice.',
+    'The Tovenza workspace offers synthetic demonstrations and invite-only accounts.',
+    [
+      ['Accounts and saved samples', [
+        'Supabase processes invited-account credentials and stores the synthetic selections you choose to save. A secure, HttpOnly session cookie maintains sign-in. Your saved selections are scoped to your account.',
+        'Export or delete your saved samples from your account. Use the supplied samples and avoid submitting personal or third-party information into demonstrations.'
+      ]],
+      ['Privacy contact', [
+        'For access, correction, erasure, consent withdrawal, or grievance requests, contact the Tovenza Grievance Officer at support.tovenza@gmail.com.'
+      ]]
+    ], '/terms', 'Read Terms of Use');
   return legalArticle('DPDP Privacy Notice', 'Local-processing privacy notice.',
     'Tovenza is a founder-led institutional workspace rooted in India. This notice describes how personal data is processed under the Digital Personal Data Protection Act, 2023 (DPDP Act) in this local validation and hosted preview environment.',
     [
@@ -519,12 +530,12 @@ export function termsView(editorial = false) {
         'There is no live e-commerce, payment collection, financial service, property brokerage or listing service, or guaranteed response SLA for recorded enquiries.'
       ]],
       ['Sample data and acceptable use', [
-        'Use sample information for accounts and enquiries, and choose a unique password of at least 12 characters. Do not submit confidential third-party personal data, financial credentials, or regulated documents.',
+        editorial === 'hosted' ? 'Use your invited account and the provided synthetic samples. Do not submit confidential third-party personal data, financial credentials, or regulated documents.' : 'Use sample information for accounts and enquiries, and choose a unique password of at least 12 characters. Do not submit confidential third-party personal data, financial credentials, or regulated documents.',
         'You must not attempt automated scraping, credential stuffing, rate-limit evasion, unauthorized operator access, or disruption of the service.'
       ]],
       ['Horizon-specific disclaimers', [
         `${editorial ? 'Career' : 'Recruitment and Career'}: Workflows and resource notes are informational templates only and do not constitute employment offers, placement commitments, or professional advice.`,
-        'Astrology: When enabled, the D1 workspace provides a mathematical calculation using Sidereal Lahiri, Moshier, and whole sign houses without interpretation, timing predictions, or advisory claims.',
+        editorial === 'hosted' ? 'Astrology: Sample charts and reports are illustrative and do not provide verified predictions or professional advice.' : 'Astrology: When enabled, the D1 workspace provides a mathematical calculation using Sidereal Lahiri, Moshier, and whole sign houses without interpretation, timing predictions, or advisory claims.',
         ...(!editorial ? [
           'Fashion: Listed items are editorial material studies only and are unavailable for purchase.',
         'Real Estate: The diligence checklist is a browser-session research worksheet and does not constitute legal, title, regulatory, or investment advice.'

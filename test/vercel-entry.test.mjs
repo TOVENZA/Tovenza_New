@@ -35,6 +35,25 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   for (const path of ['/', '/career', '/astrology', '/learning', '/foundations.html', '/assets/hand-mask.png', '/js/motion.js', '/style.css']) {
     assert.equal((await send(path)).status, 200, path);
   }
+  const home = (await send('/')).body.toString();
+  assert.equal((home.match(/class="horizon-summary"/g) || []).length, 3);
+  for (const copy of ['Compare your skills', 'Explore illustrative birth charts', 'Try a guided skill pathway']) {
+    assert.ok(home.includes(copy), copy);
+  }
+  for (const [path, copy] of [
+    ['/contact', 'mailto:support.tovenza@gmail.com'],
+    ['/search?q=career', 'href="/ventures/career"'],
+    ['/privacy', 'Supabase processes invited-account credentials'],
+    ['/terms', 'Sample charts and reports are illustrative']
+  ]) {
+    const response = await send(path);
+    assert.equal(response.status, 200, path);
+    assert.ok(response.body.toString().includes(copy), path);
+  }
+  const institutionImage = await send('/media/institution.jpg');
+  assert.equal(institutionImage.status, 200);
+  assert.equal(institutionImage.headers['content-type'], 'image/jpeg');
+  assert.equal(institutionImage.body.readUInt16BE(0), 0xffd8);
   assert.equal((await send('/register')).status, 404);
   assert.equal((await send('/register', { fields: { email: 'synthetic@example.com' } })).status, 404);
   assert.equal((await send('/auth/v1/signup', { fields: {} })).status, 404);

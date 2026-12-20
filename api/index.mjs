@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { localDataRoute } from '../preview/local-data.mjs';
 import { localSupabase } from '../preview/runtime-lab/supabase-client.mjs';
 import editorial from '../preview/runtime-lab/worker.mjs';
-import { authView, errorView, institutionView, page, workspaceView } from '../src/views.mjs';
+import { search } from '../src/content.mjs';
+import { authView, errorView, institutionView, page, privacyView, searchView, termsView, workspaceView } from '../src/views.mjs';
 
 const origins = new Map([
   ['tovenza.in', 'https://tovenza.in'],
@@ -175,6 +176,20 @@ export function createHandler(env = process.env, fetchImpl = fetch) {
 
       if (path === '/institution') return html('The Institution', institutionView(true));
       if (path === '/workspace') return html('Workspace notice', workspaceView(true));
+      if (path === '/contact') return html('Contact', '<section class="shell narrow standalone"><h1>Contact</h1><p class="lede">For general enquiries or help with invited access, email <a class="underlink" href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a>.</p></section>');
+      if (path === '/search') {
+        const q = url.searchParams.get('q')?.trim().slice(0, 100) ?? '';
+        const area = url.searchParams.get('area')?.slice(0, 60) ?? '';
+        const results = search(q, area, [], true).filter(({ url }) => !url.startsWith('/ventures/career/resources/'));
+        return html('Search', searchView(q, area, results, url.searchParams.has('q') || Boolean(area), true));
+      }
+      if (path === '/privacy') return html('Privacy Notice', privacyView('hosted'));
+      if (path === '/terms') return html('Terms of Use', termsView('hosted'));
+      if (path === '/media/institution.jpg') {
+        const image = await readFile(new URL('../public/media/institution.jpg', import.meta.url));
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': image.length });
+        return res.end(req.method === 'HEAD' ? undefined : image);
+      }
       if (path === '/favicon.ico') return res.writeHead(302, { Location: '/assets/tovenza-icon.svg' }).end();
       const response = await editorial.fetch(new Request(url, { method: req.method }), { ASSETS: assets, viewer, hosted: true });
       for (const [key, value] of response.headers) res.setHeader(key, value);
