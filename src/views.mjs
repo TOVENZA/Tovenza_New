@@ -57,6 +57,7 @@ ${editorial ? `<link rel="icon" type="image/svg+xml" href="/assets/tovenza-icon.
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/institution.css">
 <link rel="stylesheet" href="/css/hand.css">
+<link rel="stylesheet" href="/css/continuity.css">
 <script type="module" src="/js/hand-ambient.js"></script>` : ''}
 ${aperture ? `<link rel="stylesheet" href="/story.css?v=${release.version}">
 <link rel="preload" href="/media/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>` : ''}

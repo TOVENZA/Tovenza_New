@@ -44,6 +44,10 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   assert.match(home, /id="career"[^>]*>[\s\S]*?Resume gap and next-role analyzer[\s\S]*?Daily job source slots[\s\S]*?LinkedIn draft approval queue/);
   assert.match(home, /data-resume-analysis hidden/);
   assert.match(home, /mailto:support.tovenza@gmail.com/);
+  assert.match(home, /class="press-cursor"/);
+  assert.match(home, /class="story-progress"/);
+  assert.match(home, /Ready to explore\?/);
+  assert.match(home, /\/css\/continuity\.css/);
   for (const path of ['/js/career-resume.js', '/js/career-pdf.mjs', '/js/career-pdf-worker.mjs', '/js/career-zip.js']) {
     const asset = await send(path);
     assert.equal(asset.status, 200, path);

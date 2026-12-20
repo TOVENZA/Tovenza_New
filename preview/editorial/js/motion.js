@@ -14,6 +14,14 @@ import { modalFocus } from './dialog.js';
     ...document.querySelectorAll('#page-content > .section')
   ].filter(Boolean);
   const hand = document.querySelector('.hand-layer');
+  const cursor = document.querySelector('.press-cursor');
+  const cue = document.querySelector('.cue');
+  const progressBar = document.querySelector('.story-progress i');
+  let lastScrollMotion = -Infinity;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const cursorX = createSpring(0, 420, .88);
+  const cursorY = createSpring(0, 420, .88);
+  let cursorVisible = false;
   let sectionBounds = [];
   let maxScroll = 0;
 
@@ -25,14 +33,12 @@ import { modalFocus } from './dialog.js';
   const isSubpage = document.body.classList.contains('page-foundations');
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Per-section choreography across 01/06 - 06/06 (preserving white frosted-glass uThemeMix = 1.0)
+  // Hero, Career, Astrology and Learning poses keep the original frosted-glass shader.
   const SECTION_POSES = [
-    { x: 0.0, y: 0.0, z: -0.18, roll: 0.0, pitch: 0.0, opacity: 1.0, themeMix: 1.0 },
-    { x: 0.15, y: -0.02, z: -0.40, roll: 0.035, pitch: -0.015, opacity: 0.74, themeMix: 1.0 },
-    { x: -0.15, y: 0.02, z: -0.52, roll: -0.04, pitch: 0.02, opacity: 0.68, themeMix: 1.0 },
-    { x: 0.11, y: 0.03, z: -0.30, roll: 0.025, pitch: 0.025, opacity: 0.82, themeMix: 1.0 },
-    { x: -0.11, y: -0.03, z: -0.44, roll: -0.03, pitch: -0.02, opacity: 0.70, themeMix: 1.0 },
-    { x: 0.0, y: 0.01, z: -0.22, roll: 0.0, pitch: 0.01, opacity: 0.86, themeMix: 1.0 }
+    { x: 0, y: 0, z: -.18, roll: 0, pitch: 0, scale: 1, opacity: 1, themeMix: 1 },
+    { x: .13, y: -.015, z: -.36, roll: .045, pitch: -.025, scale: .94, opacity: .88, themeMix: 1 },
+    { x: -.12, y: .03, z: -.49, roll: -.055, pitch: .03, scale: 1.04, opacity: .84, themeMix: 1 },
+    { x: .08, y: .018, z: -.28, roll: .028, pitch: .015, scale: .91, opacity: .9, themeMix: 1 }
   ];
 
   // Asymmetric Press-and-Peel tuning (~140ms firm impact vs ~340ms organic peel-away)
@@ -212,6 +218,7 @@ import { modalFocus } from './dialog.js';
       z: lerp(p0.z, p1.z, t),
       roll: lerp(p0.roll, p1.roll, t),
       pitch: lerp(p0.pitch, p1.pitch, t),
+      scale: lerp(p0.scale, p1.scale, t),
       opacity: lerp(p0.opacity, p1.opacity, t),
       themeMix: lerp(p0.themeMix, p1.themeMix, t)
     };
@@ -360,8 +367,8 @@ import { modalFocus } from './dialog.js';
 
       // 4.5s subtle living-breath cadence (~0.003 vertical rise/fall & ~0.003 micro-scale pulse)
       const breathPhase = (elapsedSec * Math.PI * 2) / 4.5;
-      const livingBreathY = Math.sin(breathPhase) * 0.003;
-      livingBreathScale = Math.sin(breathPhase - 0.35) * 0.003;
+      const livingBreathY = Math.sin(breathPhase) * 0.006;
+      livingBreathScale = Math.sin(breathPhase - 0.35) * 0.008;
 
       breathX = Math.sin(elapsedSec * 0.55) * 0.0035;
       breathY = Math.cos(elapsedSec * 0.42) * 0.004 + livingBreathY;
@@ -427,7 +434,7 @@ import { modalFocus } from './dialog.js';
     springs.x.target = pose.x + moveX + breathX + leanX;
     springs.y.target = pose.y + moveY + breathY + coupledY + leanY;
     springs.z.target = activeZ;
-    springs.scale.target = !reduced ? (isPressing ? PRESS_SCALE_TARGET : 1.0) + livingBreathScale : 1.0;
+    springs.scale.target = !reduced ? (isPressing ? PRESS_SCALE_TARGET : pose.scale) + livingBreathScale : 1.0;
     springs.roll.target = clamp(pose.roll + moveRoll + breathRoll + leanRoll, -0.209, 0.209);
     springs.pitch.target = clamp(pose.pitch + movePitch + breathPitch + leanPitch, -0.14, 0.14);
     springs.themeMix.target = pose.themeMix;
@@ -550,7 +557,7 @@ import { modalFocus } from './dialog.js';
   }));
 
   function measureLayout() {
-    sectionBounds = sections.map((el) => ({ top: el.offsetTop, center: el.offsetTop + el.offsetHeight * 0.5 }));
+    sectionBounds = sections.map((el) => ({ top: el.offsetTop, center: el.offsetTop + Math.min(el.offsetHeight, window.innerHeight) * 0.5 }));
     maxScroll = Math.max(0, rootEl.scrollHeight - window.innerHeight);
     for (const group of noisePillGroups) {
       const rect = group.wrap.getBoundingClientRect();
@@ -766,6 +773,8 @@ import { modalFocus } from './dialog.js';
 
   function startGrab(clientX, clientY, pointerId, pointerType) {
     isPressing = true;
+    if (window.scrollY < (sectionBounds[1]?.top ?? window.innerHeight)) cue?.classList.add('is-gone');
+    cursor?.classList.toggle('is-held', cursorVisible);
     dragMoved = false;
     hasDragSettling = false;
     activePointerId = pointerId;
@@ -798,6 +807,7 @@ import { modalFocus } from './dialog.js';
       hasDragSettling = true;
     }
     isPressing = false;
+    cursor?.classList.remove('is-held');
     isMouseDragging = false;
     activePointerId = null;
     rootEl.classList.remove('is-grabbing');
@@ -805,10 +815,27 @@ import { modalFocus } from './dialog.js';
   }
 
   // Pointer parallax (MOVE) + Physical Drag-to-Scroll
+  function hideCursor() {
+    cursorVisible = false;
+    rootEl.classList.remove('has-press-cursor');
+  }
+
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.isPrimary === false) return;
+      const overHand = cursor && finePointer.matches && !reducedMotionQuery.matches &&
+        e.pointerType !== 'touch' && !isModalOpen && e.target.closest?.('.hero') && !e.target.closest?.(INTERACTIVE_SELECTOR);
+      if (overHand) {
+        cursorX.target = e.clientX;
+        cursorY.target = e.clientY;
+        if (!cursorVisible) {
+          snapSpring(cursorX);
+          snapSpring(cursorY);
+          cursorVisible = true;
+          rootEl.classList.add('has-press-cursor');
+        }
+      } else hideCursor();
       const w = Math.max(window.innerWidth, 1);
       const h = Math.max(window.innerHeight, 1);
       pointer.nx = clamp((e.clientX / w) * 2 - 1, -1, 1);
@@ -878,6 +905,7 @@ import { modalFocus } from './dialog.js';
     window.addEventListener('touchcancel', () => endGrab(null), { passive: true });
   }
   document.addEventListener('mouseleave', () => {
+    hideCursor();
     pointer.active = false;
     pointerClient.active = false;
     noisePillGroups.forEach((g) => {
@@ -886,6 +914,7 @@ import { modalFocus } from './dialog.js';
     updatePillProximity();
   });
   window.addEventListener('blur', () => {
+    hideCursor();
     pointer.active = false;
     pointerClient.active = false;
     noisePillGroups.forEach((g) => {
@@ -919,7 +948,9 @@ import { modalFocus } from './dialog.js';
     () => {
       const sy = window.scrollY;
       const delta = sy - lastScrollY;
+      if (Math.abs(delta) > .1) lastScrollMotion = performance.now();
       lastScrollY = sy;
+      hideCursor();
       updateHandVisibility();
 
       if (!isMouseDragging && !hasDragSettling && Math.abs(delta) > 0.5) {
@@ -954,7 +985,11 @@ import { modalFocus } from './dialog.js';
   function updateHandVisibility() {
     if (hand?.dataset.handMode !== 'hero') return;
     const boundary = sectionBounds[1]?.top ?? window.innerHeight;
-    hand.classList.toggle('is-ambient', window.scrollY >= boundary - window.innerHeight * .28);
+    const sy = window.scrollY;
+    hand.classList.toggle('is-ambient', sy >= boundary - window.innerHeight * .28);
+    if (progressBar) progressBar.style.transform = `scaleX(${clamp(sy / Math.max(maxScroll, 1), 0, 1)})`;
+    const active = sections[getScrollProgress().index]?.id || 'hero';
+    if (hand.dataset.horizon !== active) hand.dataset.horizon = active;
   }
 
   function stopLoop() {
@@ -998,11 +1033,16 @@ import { modalFocus } from './dialog.js';
         stepSpring(noisePillGroups[i].magX, subDt);
         stepSpring(noisePillGroups[i].magY, subDt);
       }
+      if (cursorVisible) {
+        stepSpring(cursorX, subDt);
+        stepSpring(cursorY, subDt);
+      }
     }
 
     writeUniforms();
     writePillMagnetic();
-    if (hand?.dataset.handMode === 'hero' && !hand.classList.contains('is-ambient') && now - lastGlassFrame >= 32) {
+    if (cursorVisible) cursor.style.transform = `translate3d(${cursorX.value}px, ${cursorY.value}px, 0)`;
+    if (hand?.dataset.handMode === 'hero' && (!hand.classList.contains('is-ambient') || now - lastScrollMotion < 1000) && now - lastGlassFrame >= 32) {
       gl?.renderFrame();
       lastGlassFrame = now;
     }

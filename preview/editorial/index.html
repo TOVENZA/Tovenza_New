@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/tokens.css?v=20">
-  <link rel="stylesheet" href="/css/shell.css?v=24">
+  <link rel="stylesheet" href="/css/shell.css?v=25">
   <link rel="stylesheet" href="/css/hand.css">
   <link rel="stylesheet" href="/effects.css">
+  <link rel="stylesheet" href="/css/continuity.css">
 </head>
 <body>
   <a href="/" class="brand-logo" aria-label="TOVENZA"><img src="/assets/tovenza-logo.svg" alt="TOVENZA" /></a>
@@ -53,7 +54,18 @@
     </header>
     <!-- approved-horizons -->
   </main>
-  <footer class="editorial-contact"><a href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a></footer>
+  <section class="story-closure" aria-labelledby="story-closure-title">
+    <div class="story-closure-copy">
+      <h2 id="story-closure-title">Ready to explore?</h2>
+      <p>Explore the Horizons here, or sign in with an invited account.</p>
+      <div class="story-closure-actions"><a class="story-pill" href="/sign-in">Sign in</a><a class="story-pill" href="mailto:support.tovenza@gmail.com">Contact support</a></div>
+    </div>
+  </section>
+  <footer class="editorial-contact">
+    <p>© 2026 TOVENZA</p>
+    <nav aria-label="Footer"><a href="/contact">Contact</a><a href="/search">Search</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <a href="mailto:support.tovenza@gmail.com">support.tovenza@gmail.com</a>
+  </footer>
 
   <div class="noise-pill-wrap signup-wrap">
       <span class="noise-orbs" aria-hidden="true">
@@ -73,8 +85,10 @@
     </div>
 
   <div id="site-chrome">
-    <p class="cue">MOVE · PRESS · SCROLL</p>
+    <p class="cue">Press &amp; hold</p>
   </div>
+  <div class="press-cursor" aria-hidden="true"><span></span><b>Hold</b></div>
+  <div class="story-progress" aria-hidden="true"><i></i></div>
 
   <div id="signup-modal" class="signup-modal" role="dialog" aria-modal="true" aria-labelledby="signup-modal-title" aria-describedby="signup-status" aria-hidden="true" hidden>
     <div class="signup-modal-float">
