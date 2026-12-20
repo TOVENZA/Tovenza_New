@@ -1,7 +1,7 @@
-import * as astronomy from 'astronomy-engine';
+import astronomy from './astronomy-engine.cjs';
 import { esc } from '../src/views.mjs';
 
-const { Body, GeoVector } = astronomy.default ?? astronomy;
+const { Body, GeoVector } = astronomy;
 
 export const astronomyBodies = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 
