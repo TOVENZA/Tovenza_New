@@ -141,3 +141,23 @@ html.editorial {
 @media (prefers-reduced-motion: reduce) {
   .editorial *, .editorial *::before, .editorial *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+.editorial .product-list { list-style: disc; padding-inline-start: 1.4rem; margin-block: .8rem; }
+.editorial .product-list li { margin-block: .5rem; }
+.editorial .product-workspace progress { max-width: 100%; accent-color: var(--ink-muted); }
+.editorial .product-workspace [data-product-demo] button { margin: .3rem .4rem .3rem 0; }
+.editorial .product-report { border: 4px double var(--control-border); }
+@media print {
+  html.editorial, .editorial body { background: white; color: black; }
+  .editorial :is(.site-head, .site-foot, .skip, .no-print) { display: none !important; }
+  .editorial .product-workspace { width: 100%; padding: 0; }
+  @page { size: A4; margin: 13mm; }
+  .editorial .product-report { padding: 5mm; background: white; font-size: 10pt; margin: 0; }
+  .editorial .product-workspace > h1 { font-size: 26pt; margin-bottom: .3rem; }
+  .editorial .product-workspace > .lede { font-size: 10pt; margin-bottom: .65rem; }
+  .editorial .product-report h2 { font-size: 24pt; }
+  .editorial .product-report h3 { font-size: 17pt; }
+  .editorial .product-report :is(td, th) { padding-block: .22rem; }
+  .editorial .product-report tr { break-inside: avoid; }
+  .editorial .product-report h3 { break-after: avoid; }
+}

@@ -1,42 +1,37 @@
 import { approvedHorizons } from '../src/content.mjs';
 import { esc } from '../src/views.mjs';
 
-export const horizonRoutes = new Map(approvedHorizons.map((horizon) => ['/ventures/' + horizon.slug, horizon]));
+const paths = ['/career', '/astrology', '/learning'];
+const landings = approvedHorizons.map((horizon, index) => ({ ...horizon, path: paths[index] }));
+export const horizonRoutes = new Map(landings.map((horizon) => ['/ventures/' + horizon.slug, horizon]));
+export const canonicalHorizons = new Map(landings.map((horizon) => [horizon.path, horizon]));
 
 export function renderHomeComposition(template, horizon) {
-  const sections = approvedHorizons.map(({ slug, name }) => {
+  const sections = landings.map(({ slug, name, path }) => {
     const current = horizon?.slug === slug ? ' aria-current="page"' : '';
-    if (current && slug === 'learning-and-business') {
-      return `<section class="section" id="${slug}" aria-labelledby="${slug}-h">
-        <div class="horizon-note">
-          <h2 id="${slug}-h">${esc(name)}</h2>
-          <p>Programmes and services will be listed here once their scope is confirmed.</p>
-          <a href="/ventures">All Horizons</a>
-        </div>
-      </section>`;
-    }
-    return `<section class="section" id="${slug}" aria-labelledby="${slug}-h"><h2 id="${slug}-h"><a href="/ventures/${slug}"${current}>${esc(name)}</a></h2></section>`;
+    return `<section class="section" id="${slug}" aria-labelledby="${slug}-h"><h2 id="${slug}-h"><a href="${path}"${current}>${esc(name)}</a></h2></section>`;
   });
-  const page = template.replace('<!-- approved-horizons -->', sections.join('\n    '));
-  if (!horizon) return page;
+  const page = template
+    .replace('<!-- approved-horizons -->', sections.join('\n    '))
+    .replace(/<button type="button" class="noise-pill-btn signup-tab"[^>]*>(.*?)<\/button>/, (_, contents) =>
+      `<a class="noise-pill-btn signup-tab" href="/sign-in">${contents.replace('>Signup<', '>Login<')}</a>`)
+    .replace(/  <div id="signup-modal"[\s\S]*?(?=  <script type="module")/, '');
+  if (!horizon) return page.replace('href="/foundations.html"', 'href="/ventures"');
 
   const name = esc(horizon.name);
-  const workspace = horizon.slug !== 'learning-and-business';
-  const target = workspace ? `/ventures/${horizon.slug}/workspace` : '#learning-and-business';
-  const label = workspace ? `Explore ${name}` : 'Explore Learning &amp; Business';
   return page
     .replace('<title>TOVENZA — Built to endure</title>', `<title>${name} · TOVENZA</title>`)
     .replace('<h1 class="wordmark">', `<h1 class="wordmark" aria-label="TOVENZA · ${name}">`)
     .replace('>BUILT TO ENDURE.</p>', `>${esc(horizon.name.toUpperCase())}</p>`)
-    .replace('href="/foundations.html"', `href="${target}" aria-label="${label}"`);
+    .replace('href="/foundations.html"', `href="${horizon.path}/workspace" aria-label="Explore ${name}"`);
 }
 
 export function approvedHorizonsView() {
   return `<section class="shell narrow standalone">
     <h1>Horizons</h1>
     <nav aria-label="TOVENZA Horizons">
-      <ul class="link-list">${approvedHorizons.map(({ slug, name }) =>
-        `<li><a href="/ventures/${slug}"><strong>${esc(name)}</strong></a></li>`).join('')}</ul>
+      <ul class="link-list">${landings.map(({ path, name }) =>
+        `<li><a href="${path}"><strong>${esc(name)}</strong></a></li>`).join('')}</ul>
     </nav>
   </section>`;
 }

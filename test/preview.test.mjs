@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { previewRoute } from '../preview/routes.mjs';
 import { auditStates, publicAuditRoutes } from '../preview/design-audit.mjs';
-import { horizonRoutes } from '../preview/horizons.mjs';
+import { horizonRoutes, canonicalHorizons } from '../preview/horizons.mjs';
 import { app } from '../src/server.mjs';
 import { createStore } from '../src/store.mjs';
 
@@ -28,14 +28,14 @@ test('the opt-in editorial preview exposes the original assets and the approved 
   const html = await home.text();
   assert.match(html, /id="glass-canvas"/);
   assert.match(html, /id="bg-fallback"[^>]*><img src="\/assets\/hand-mask\.png"/);
-  assert.match(html, /href="\/foundations\.html"/);
+  assert.match(html, /class="noise-pill-btn explore-tab" href="\/ventures"/);
   assert.doesNotMatch(html, /<form|You're on the list/);
   const foundations = await (await get('/foundations.html')).text();
   assert.match(foundations, /href="\/ventures"><span>Horizons/);
   assert.match(foundations, /Signup is unavailable in this preview/);
   assert.doesNotMatch(foundations, /<form|#horizons/);
   for (const name of ['career', 'astrology', 'learning-and-business']) {
-    assert.ok(html.includes(`href="/ventures/${name}"`));
+    assert.ok(html.includes(`href="${horizonRoutes.get('/ventures/' + name).path}"`));
     assert.equal((await get('/ventures/' + name, { method: 'HEAD' })).status, 200);
   }
   const career = await get('/ventures/career/workspace?topic=Positioning');
@@ -79,7 +79,7 @@ test('every visual audit route uses the white master or the shared editorial she
     const html = await response.text();
     assert.match(html, /\/css\/tokens\.css|href="css\/tokens\.css/);
     assert.match(html, /assets\/tovenza-logo\.svg/);
-    if (!['/', '/index.html', '/foundations.html'].includes(path) && !horizonRoutes.has(path)) {
+    if (!['/', '/index.html', '/foundations.html'].includes(path) && !horizonRoutes.has(path) && !canonicalHorizons.has(path)) {
       assert.match(html, /href="\/css\/institution\.css"/);
       assert.doesNotMatch(html, /class="emblem"/);
     }
@@ -118,7 +118,7 @@ test('the three approved Horizons reuse the exact homepage hero structure and is
   const approved = ['/ventures/career', '/ventures/astrology', '/ventures/learning-and-business'];
   assert.deepEqual([...horizonRoutes.keys()], approved);
   const directory = await (await get('/ventures')).text();
-  assert.deepEqual([...directory.matchAll(/href="(\/ventures\/[a-z-]+)"/g)].map((match) => match[1]), approved);
+  assert.deepEqual([...directory.matchAll(/href="(\/(?:career|astrology|learning))"/g)].map((match) => match[1]), ['/career', '/astrology', '/learning']);
 
   for (const path of approved) {
     const landing = await (await get(path)).text();
@@ -156,7 +156,58 @@ test('founder alignment routes visitors to available resources and truthful scop
   assert.match(chart, /until the local ephemeris passes its reference check/);
   assert.doesNotMatch(chart, /<input|<form|Sidereal positions/);
   const learning = await (await get('/ventures/learning-and-business')).text();
-  assert.match(learning, /href="#learning-and-business"/);
-  assert.match(learning, /once their scope is confirmed/);
+  assert.match(learning, /href="\/learning\/workspace"/);
   assert.match(await (await get('/engineering')).text(), /Founder vision alignment/);
+});
+
+test('Order 004 workspaces support the approved synthetic journeys and reject live writes', async (t) => {
+  const get = await start(t, previewRoute);
+  const home = await (await get('/')).text();
+  assert.match(home, /href="\/sign-in"><span[^>]*><\/span><span>Login/);
+  for (const area of ['career', 'astrology', 'learning']) {
+    const landing = await (await get('/' + area)).text();
+    assert.match(landing, /id="glass-canvas"/);
+    assert.ok(landing.includes('href="/' + area + '/workspace"'));
+  }
+  const career = await (await get('/career/workspace?profile=operations&role=analyst&jobs=verified&lang=hi')).text();
+  assert.match(career, /Create a documented practice example for sql/);
+  assert.match(career, /Produced weekly operations reports/);
+  assert.match(career, /No verified jobs to show/);
+  assert.match(career, /करियर कार्यक्षेत्र/);
+  assert.match(career, /data-product-demo="draft"/);
+  const seed = await (await get('/career/workspace')).text();
+  assert.match(seed, /Synthetic source fixtures/);
+  assert.match(seed, /Official careers portal/);
+  assert.match(await (await get('/career/workspace?profile=invalid')).text(), /Choose both a valid sample/);
+  const chart = await (await get('/astrology/workspace?profile=london&chart=d9&period=quarter')).text();
+  assert.match(chart, /D9 · Navamsa/);
+  assert.match(chart, /Europe\/London/);
+  assert.match(chart, /Raj Yoga and strength/);
+  assert.equal((chart.match(/· (Past|Future example|Current example)<\/strong>/g) || []).length, 41);
+  const report = await (await get('/astrology/report?profile=delhi')).text();
+  assert.match(report, /No legal stamp value/);
+  assert.match(report, /data-print-report/);
+  assert.match(report, /Asia\/Kolkata/);
+  const learning = await (await get('/learning/workspace?track=business&level=practice&mode=visual&lang=hinglish')).text();
+  assert.match(learning, /Learning aur business/);
+  assert.match(learning, /100 − 60 = 40/);
+  assert.match(learning, /<progress/);
+  assert.doesNotMatch(await (await get('/learning/workspace?track=business&level=practice&mode=read')).text(), /<progress/);
+  assert.match(await (await get('/learning/skills/evidence?track=skills&mode=read')).text(), /A reviewer can identify what you did/);
+  assert.equal((await get('/learning/skills/unknown')).status, 404);
+  assert.equal((await get('/career/workspace', { method: 'POST' })).status, 405);
+});
+
+test('verified job slot adapter accepts current official records and limits the daily list', async () => {
+  const { demoJobs, verifiedJobs } = await import('../preview/product-data.mjs');
+  const now = Date.parse('2026-12-20T12:00:00Z');
+  const record = { employer: 'Google', role: 'Fixture role', source: 'Provider fixture', apply: 'https://careers.google.com/jobs/fixture', verifiedAt: '2026-12-20T11:00:00Z', valid: true };
+  assert.deepEqual(verifiedJobs(demoJobs, now), []);
+  assert.deepEqual(verifiedJobs([
+    { ...record, apply: 'https://example.test/redirect' },
+    { ...record, verifiedAt: '2026-12-19T11:00:00Z' },
+    { ...record, verifiedAt: '2026-12-20T13:00:00Z' },
+    { ...record, valid: false }
+  ], now), []);
+  assert.equal(verifiedJobs(Array.from({ length: 12 }, (_, index) => ({ ...record, role: 'Fixture ' + index })), now).length, 10);
 });

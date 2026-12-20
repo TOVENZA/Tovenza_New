@@ -41,7 +41,7 @@ export const publicAuditRoutes = [
   ...approvedHorizons.map(({ name, slug }) => ['/ventures/' + slug, name]),
   ...careerResources.map(({ slug, title }) => ['/ventures/career/resources/' + slug, title || slug]),
   ['/ventures/career/workspace', 'Career workspace'], ['/ventures/astrology/workspace', 'Astrology workspace'], ['/ventures/astrology/chart', 'D1 chart method'],
-  ['/contact', 'Contact'], ['/workspace', 'Workspace notice'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
+  ['/career', 'Career landing'], ['/astrology', 'Astrology landing'], ['/learning', 'Learning & Business landing'], ['/career/workspace', 'Career demo'], ['/astrology/workspace', 'Astrology demo'], ['/learning/workspace', 'Learning & Business demo'], ['/contact', 'Contact'], ['/workspace', 'Workspace notice'], ['/privacy', 'Privacy'], ['/terms', 'Terms'],
   ['/search', 'Search'], ['/search?q=career', 'Search results'], ['/search?q=zzzz-no-match', 'Empty search'],
   ['/sign-in', 'Sign in'], ['/register', 'Registration'], ['/visual-audit-not-found', 'Page not found'],
   ['/engineering', 'Engineering dashboard'], ['/engineering/design', 'Visual audit']

@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { authView, errorView, page } from '../src/views.mjs';
 import { auditIndex, auditStates } from './design-audit.mjs';
-import { approvedHorizonsView, horizonRoutes, renderHomeComposition } from './horizons.mjs';
+import { approvedHorizonsView, canonicalHorizons, horizonRoutes, renderHomeComposition } from './horizons.mjs';
+
+import { productView } from './products.mjs';
 
 const editorial = new URL('./editorial/', import.meta.url);
 const dashboard = new URL('./dashboard.html', import.meta.url);
@@ -32,8 +34,8 @@ export async function previewRoute(req, res, path, origin) {
 
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
-  function html(title, body, status = 200) {
-    const content = page({ path, title, body, editorial: true });
+  function html(title, body, status = 200, extraScript = '') {
+    const content = page({ path, title, body, editorial: true, extraScript });
     res.writeHead(status, { 'Content-Type': mime.html, 'Content-Length': Buffer.byteLength(content) });
     res.end(req.method === 'HEAD' ? undefined : content);
     return true;
@@ -69,7 +71,10 @@ export async function previewRoute(req, res, path, origin) {
     </section>
   </section>`);
   if (path === '/ventures') return html('Horizons', approvedHorizonsView());
-  const horizon = horizonRoutes.get(path);
+  const query = new URL(req.url, origin).searchParams;
+  const product = productView(path, query);
+  if (product) return html(product.title, product.body, 200, '/js/product-demo.js');
+  const horizon = canonicalHorizons.get(path) || horizonRoutes.get(path);
   if (!horizon && path.startsWith('/ventures/') && !/^\/ventures\/(?:career|astrology)\//.test(path)) {
     return html('Page not found', errorView(404, 'This Horizon is unavailable.', '/ventures', 'Browse Horizons'), 404);
   }
