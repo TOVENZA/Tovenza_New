@@ -120,8 +120,6 @@ export function productView(path, query, signedIn = false) {
       ${summary}${chart}<p>Interpretations are traditional and illustrative. No prediction is asserted.</p>
       <p class="no-print">${button('Download approved stationery PDF', url('/astrology/report.pdf', { profile: profileKey, chart: division === 9 ? 'd9' : 'd1' }))}</p>
       ${save('report', { profile: profileKey, chart: division === 9 ? 'd9' : 'd1' })}
-      <button type="button" class="button no-print" data-print-report>Print / Save PDF</button>
-      <noscript><p class="no-print">Use your browser’s Print menu to save the report as a PDF.</p></noscript>
     </article>`;
     const houses = '<ol class="chart-houses">' + Array.from({ length: 12 }, (_, i) => {
       const occupants = placements.filter(({ house }) => house === i + 1).map(({ planet }) => planet);

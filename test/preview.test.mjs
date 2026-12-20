@@ -186,7 +186,7 @@ test('Order 004 workspaces support the approved synthetic journeys and reject li
   assert.equal((chart.match(/· (Past|Future example|Current example)<\/strong>/g) || []).length, 41);
   const report = await (await get('/astrology/report?profile=delhi')).text();
   assert.match(report, /No legal stamp value/);
-  assert.match(report, /data-print-report/);
+  assert.match(report, /Download approved stationery PDF/);
   assert.match(report, /Asia\/Kolkata/);
   const learning = await (await get('/learning/workspace?track=business&level=practice&mode=visual&lang=hinglish')).text();
   assert.match(learning, /Learning aur business/);

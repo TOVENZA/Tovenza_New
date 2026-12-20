@@ -38,5 +38,3 @@ for (const panel of document.querySelectorAll('[data-product-demo]')) {
   });
   show();
 }
-
-document.querySelector('[data-print-report]')?.addEventListener('click', () => window.print());
