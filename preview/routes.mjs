@@ -111,14 +111,14 @@ export async function previewRoute(req, res, path, origin, context = {}) {
     throw error;
   });
   if (!source) return false;
-  const body = file === 'index.html' ? Buffer.from(renderHomeComposition(source.toString('utf8'), horizon)) : source;
+  const body = file === 'index.html' ? Buffer.from(renderHomeComposition(source.toString('utf8'), horizon, query)) : source;
 
   if (file?.endsWith('.html')) {
     res.setHeader('Content-Security-Policy', [
       "default-src 'none'", "script-src 'self' https://cdn.jsdelivr.net",
       "style-src 'self' https://fonts.googleapis.com", "font-src https://fonts.gstatic.com",
       "img-src 'self' data:", "connect-src 'self'", "frame-ancestors 'none'",
-      "base-uri 'none'", "form-action 'none'", "object-src 'none'"
+      "base-uri 'none'", file === 'index.html' && !horizon ? "form-action 'self'" : "form-action 'none'", "object-src 'none'"
     ].join('; '));
   }
   const type = mime[file.split('.').at(-1)];

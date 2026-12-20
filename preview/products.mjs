@@ -4,7 +4,7 @@ import { analyzeResume, chartProfiles, demoChartIndicators, demoJobs, demoPlacem
 
 const pick = (items, key) => Object.hasOwn(items, key) ? items[key] : undefined;
 const list = (entries) => '<ul class="product-list">' + entries.map((entry) => '<li>' + entry + '</li>').join('') + '</ul>';
-const section = (id, title, inner) => `<section class="special-section" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2>${inner}</section>`;
+const section = (id, title, inner, heading = 'h2') => `<section class="special-section" id="${id}" aria-labelledby="${id}-title"><${heading} id="${id}-title">${title}</${heading}>${inner}</section>`;
 const button = (label, url) => `<a class="button button--outline" href="${esc(url)}">${label}</a>`;
 const select = (label, name, values, value) => `<label>${label}<select name="${name}">${options(Object.keys(values), value, (id) => values[id])}</select></label>`;
 const terms = {
@@ -20,7 +20,7 @@ const terms = {
   assessment: ['Assessment', 'आकलन', 'Assessment']
 };
 
-export function productView(path, query, signedIn = false, hosted = false) {
+export function productView(path, query, signedIn = false, hosted = false, inline = false) {
   const match = path.match(/^\/(career|astrology|learning)\/(workspace|report|skills\/[a-z-]+)$/);
   if (!match) return null;
   const [, area, view] = match;
@@ -38,19 +38,26 @@ export function productView(path, query, signedIn = false, hosted = false) {
     ['lang', 'profile', 'role', 'period', 'chart', 'track', 'level', 'mode', 'jobs'].includes(key) && !skip.includes(key)).map(([key, value]) =>
     `<input type="hidden" name="${key}" value="${esc(value.slice(0, 60))}">`).join('');
   const url = (target, params = {}) => `${target}?${new URLSearchParams({ lang, ...params })}`;
-  const filter = (controls, skip, label = t('apply'), anchor = '') => `<form class="inline-form" method="get" action="${path}${anchor}">${state(skip)}${controls}<button class="button" type="submit">${label}</button></form>`;
+  const filter = (controls, skip, label = t('apply'), anchor = '') => `<form class="inline-form" method="get" action="${inline ? '/' : path}${anchor || (inline ? '#career' : '')}">${state(skip)}${controls}<button class="button" type="submit">${label}</button></form>`;
   const accountType = hosted ? 'an invited account' : 'a local test account';
-  const save = (kind, data) => signedIn ? saveSampleForm(kind, data, hosted) : `<p class="small no-print"><a class="underlink" href="/sign-in">Sign in with ${accountType} to save this sample</a>.</p>`;
+  const save = (kind, data) => inline ? `<p><a class="underlink" href="${esc(url(path, data))}">Open this selection in the Career workspace to save it</a>.</p>` :
+    signedIn ? saveSampleForm(kind, data, hosted) : `<p class="small no-print"><a class="underlink" href="/sign-in">Sign in with ${accountType} to save this sample</a>.</p>`;
   const heading = t(area);
   const body = area === 'career' ? career() : area === 'astrology' ? astrology() : learning();
   if (body === null) return null;
+  const notice = `<p class="lede"><strong>${t('demo')}.</strong> ${t('demoNote')}</p>`;
+  const languageForm = filter(select(t('language'), 'lang', languages, lang), ['lang']);
+  if (inline) return {
+    title: terms[area][0],
+    body: `<div class="inline-career-workspace">${notice}${languageForm}${body}<p><a class="underlink" href="${path}">Open the full Career workspace</a></p></div>`
+  };
   return {
     title: terms[area][0],
     body: `<section class="shell standalone product-workspace">
       <a class="underlink crumb no-print" href="/${area}">Horizon</a>
       <h1>${heading}</h1>
-      <p class="lede"><strong>${t('demo')}.</strong> ${t('demoNote')}</p>
-      <div class="no-print">${filter(select(t('language'), 'lang', languages, lang), ['lang'])}
+      ${notice}
+      <div class="no-print">${languageForm}
       <p class="small">${lang !== requested ? 'Unsupported locale. English selected. ' : ''}Navigation and language controls support the listed languages. Detailed sample content is in English.</p></div>
       ${body}</section>`
   };
@@ -82,7 +89,10 @@ export function productView(path, query, signedIn = false, hosted = false) {
       <button class="button button--outline" type="button" data-action="reset">Clear queue</button><p role="status"></p>
       <p data-draft hidden>One useful interview habit: pair each claimed skill with one verifiable example. What evidence would make your strongest example clearer?</p>
       <noscript><p>Enable JavaScript to use the browser-session approval queue.</p></noscript></div>`;
-    return section('resume', 'Resume gap and next-role analyzer', analyzer) + section('jobs', 'Daily job source slots', jobs) + section('linkedin', 'LinkedIn draft approval queue', social + (signedIn ? save('draft', { state: 'draft' }) + save('draft', { state: 'review' }).replace(hosted ? 'Save to invite-only account' : 'Save to local account', 'Approve saved draft') : ''));
+    const headingLevel = inline ? 'h3' : 'h2';
+    return section('resume', 'Resume gap and next-role analyzer', analyzer, headingLevel) +
+      section('jobs', 'Daily job source slots', jobs, headingLevel) +
+      section('linkedin', 'LinkedIn draft approval queue', social + (signedIn ? save('draft', { state: 'draft' }) + save('draft', { state: 'review' }).replace(hosted ? 'Save to invite-only account' : 'Save to local account', 'Approve saved draft') : ''), headingLevel);
   }
 
   function astrology() {

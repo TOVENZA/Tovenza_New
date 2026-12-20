@@ -50,7 +50,7 @@ import { modalFocus } from './dialog.js';
   const DRAG_SCROLL_GAIN = 1.15;
   const GLASS_INERTIA_DECAY = 2.6;
   const HAND_LAG_TAU = 0.06;
-  const INTERACTIVE_SELECTOR = 'a, button, input, textarea, select, [role="button"], .noise-pill-wrap, .noise-pill-btn, .explore-tab, .signup-tab, .home-tab, .horizons-tab, .foundation-card, #foundation-modal, #signup-modal, #menu-overlay';
+  const INTERACTIVE_SELECTOR = 'a, button, input, textarea, select, [role="button"], .noise-pill-wrap, .noise-pill-btn, .explore-tab, .signup-tab, .home-tab, .horizons-tab, .foundation-card, .section--career, #foundation-modal, #signup-modal, #menu-overlay';
 
   function createSpring(initialValue, stiffness, dampingRatio = 1.0) {
     return {
@@ -1010,6 +1010,7 @@ import { modalFocus } from './dialog.js';
   const exploreBtn = document.querySelector('.explore-tab');
   if (exploreBtn) {
     exploreBtn.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const targetSel = exploreBtn.getAttribute('href');
       if (!targetSel || !targetSel.startsWith('#')) return;
       const nextSection = document.querySelector(targetSel);
@@ -1019,6 +1020,8 @@ import { modalFocus } from './dialog.js';
       hasDragSettling = false;
       scrollPressEnergy = 0.90;
       scrollMomentumY = 0.06;
+      if (location.hash !== targetSel) history.pushState(null, '', targetSel);
+      nextSection.focus({ preventScroll: true });
       nextSection.scrollIntoView({ behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
     });
   }

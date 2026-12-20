@@ -404,6 +404,29 @@ ul { list-style: none; }
 .section h2 { font: 400 clamp(2rem, 5vw, 4rem)/1.1 var(--font-serif); color: var(--ink-primary); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; transition: color .45s ease; }
 .horizon-summary { max-width: 34rem; margin-inline: var(--gutter-x); padding: clamp(1.25rem, 4vw, 2.5rem); text-align: center; }
 .horizon-summary p { max-width: 33ch; margin: .85rem auto 0; color: var(--ink-primary); font-size: clamp(.9375rem, 2vw, 1.0625rem); line-height: 1.65; text-wrap: pretty; }
+.section--career {
+  display: block;
+  padding: clamp(2rem, 6vw, 5rem) var(--gutter-x);
+  background: #fafafa;
+  color: #222;
+  border-block: 1px solid #dedbd6;
+  cursor: auto;
+}
+.section--career .horizon-summary { margin: 0 auto; }
+.section--career .horizon-summary :is(h2, p) { color: inherit; }
+.inline-career-workspace { max-width: 58rem; margin: 0 auto; font-size: .95rem; line-height: 1.65; }
+.inline-career-workspace .special-section { padding-block: 1.5rem; border-top: 1px solid #dedbd6; }
+.inline-career-workspace .special-section h3 { font: 400 clamp(1.55rem, 3vw, 2.25rem)/1.2 var(--font-serif); }
+.inline-career-workspace :is(h3, h4, p, ul) { margin-block: .65rem; }
+.inline-career-workspace ul { padding-inline-start: 1.35rem; list-style: disc; }
+.inline-career-workspace .inline-form { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-block: 1rem; }
+.inline-career-workspace label { display: grid; gap: .3rem; min-width: 0; }
+.inline-career-workspace :is(button, select) { max-width: 100%; min-height: 44px; padding: .45rem .9rem; border: 1px solid #aaa6a0; border-radius: 1.5rem; background: white; color: #222; font: inherit; }
+.inline-career-workspace [data-product-demo] button { margin: .3rem .3rem .3rem 0; }
+.inline-career-workspace button:disabled { opacity: .55; cursor: default; }
+.inline-career-workspace a { text-decoration: underline; text-underline-offset: .18em; }
+.inline-career-workspace :is(.special-section, .editorial-panel) { scroll-margin-top: 5rem; }
+.inline-career-workspace .editorial-panel { padding: 1rem; border: 1px solid #dedbd6; border-radius: 1rem; background: white; }
 
 /* z20: chrome. The wrapper ignores the pointer so it can't block the page; its children accept it. */
 #site-chrome { position: fixed; inset: 0; z-index: 20; pointer-events: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }

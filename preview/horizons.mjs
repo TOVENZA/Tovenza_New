@@ -1,5 +1,6 @@
 import { approvedHorizons } from '../src/content.mjs';
 import { esc } from '../src/views.mjs';
+import { productView } from './products.mjs';
 
 const paths = ['/career', '/astrology', '/learning'];
 const descriptions = {
@@ -11,9 +12,13 @@ const landings = approvedHorizons.map((horizon, index) => ({ ...horizon, path: p
 export const horizonRoutes = new Map(landings.map((horizon) => ['/ventures/' + horizon.slug, horizon]));
 export const canonicalHorizons = new Map(landings.map((horizon) => [horizon.path, horizon]));
 
-export function renderHomeComposition(template, horizon) {
+export function renderHomeComposition(template, horizon, query = new URLSearchParams()) {
   const sections = landings.map(({ slug, name, path }) => {
     const current = horizon?.slug === slug ? ' aria-current="page"' : '';
+    if (!horizon && slug === 'career') {
+      const workspace = productView('/career/workspace', query, false, false, true);
+      return `<section class="section section--career" id="career" tabindex="-1" aria-labelledby="career-h"><div class="horizon-summary"><h2 id="career-h"><a href="${path}">${esc(name)}</a></h2><p>${esc(descriptions.career)}</p></div>${workspace.body}</section>`;
+    }
     return `<section class="section" id="${slug}" aria-labelledby="${slug}-h"><div class="horizon-summary"><h2 id="${slug}-h"><a href="${path}"${current}>${esc(name)}</a></h2><p>${esc(descriptions[slug])}</p></div></section>`;
   });
   const page = template
@@ -21,7 +26,9 @@ export function renderHomeComposition(template, horizon) {
     .replace(/<button type="button" class="noise-pill-btn signup-tab"[^>]*>(.*?)<\/button>/, (_, contents) =>
       `<a class="noise-pill-btn signup-tab" href="/sign-in">${contents.replace('>Signup<', '>Login<')}</a>`)
     .replace(/  <div id="signup-modal"[\s\S]*?(?=  <script type="module")/, '');
-  if (!horizon) return page.replace('href="/foundations.html"', 'href="/ventures"');
+  if (!horizon) return page
+    .replace('href="/foundations.html"', 'href="#career"')
+    .replace('</body>', '  <script type="module" src="/js/product-demo.js"></script>\n</body>');
 
   const name = esc(horizon.name);
   return page

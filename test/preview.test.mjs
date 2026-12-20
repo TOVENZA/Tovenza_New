@@ -23,13 +23,14 @@ async function start(t, preview) {
 test('the opt-in editorial preview exposes the original assets and the approved Horizon routes', async (t) => {
   const get = await start(t, previewRoute);
   const home = await get('/');
-  assert.match(home.headers.get('content-security-policy'), /form-action 'none'/);
+  assert.match(home.headers.get('content-security-policy'), /form-action 'self'/);
   assert.equal(home.headers.get('x-robots-tag'), 'noindex, nofollow');
   const html = await home.text();
   assert.match(html, /id="glass-canvas"/);
   assert.match(html, /id="bg-fallback"[^>]*><img src="\/assets\/hand-mask\.png"/);
-  assert.match(html, /class="noise-pill-btn explore-tab" href="\/ventures"/);
-  assert.doesNotMatch(html, /<form|You're on the list/);
+  assert.match(html, /class="noise-pill-btn explore-tab" href="#career"/);
+  assert.match(html, /<form class="inline-form" method="get" action="\/#resume"/);
+  assert.doesNotMatch(html, /method="post"|You're on the list/);
   const foundations = await (await get('/foundations.html')).text();
   assert.match(foundations, /href="\/ventures"><span>Horizons/);
   assert.match(foundations, /Signup is unavailable in this preview/);

@@ -63,7 +63,7 @@ export default {
     if (horizon || path === '/' || path === '/index.html') {
       const source = await env.ASSETS.fetch('http://assets/index.html');
       if (!source.ok) return respond(req, 'Editorial master unavailable.', 503);
-      return respond(req, renderHomeComposition(await source.text(), horizon));
+      return respond(req, renderHomeComposition(await source.text(), horizon, query));
     }
     if (path === '/ventures') return html('Horizons', approvedHorizonsView());
     if (path === '/sign-in' || path === '/register') return html('Sign in unavailable', authView(false, '/account', '', {}, true, true), 403);

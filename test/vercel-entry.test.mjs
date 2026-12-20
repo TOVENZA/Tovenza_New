@@ -40,6 +40,10 @@ test('Vercel serves the editorial Horizons, rejects public signup and preserves 
   for (const copy of ['Compare your skills', 'Explore illustrative birth charts', 'Try a guided skill pathway']) {
     assert.ok(home.includes(copy), copy);
   }
+  assert.match(home, /explore-tab" href="#career"/);
+  assert.match(home, /id="career"[^>]*>[\s\S]*?Resume gap and next-role analyzer[\s\S]*?Daily job source slots[\s\S]*?LinkedIn draft approval queue/);
+  assert.match(home, /action="\/#resume"/);
+  assert.match((await send('/?profile=operations&role=analyst')).body.toString(), /Evidence and next steps/);
   for (const [path, copy] of [
     ['/contact', 'mailto:support.tovenza@gmail.com'],
     ['/search?q=career', 'href="/ventures/career"'],
