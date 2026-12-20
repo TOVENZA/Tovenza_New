@@ -345,12 +345,12 @@ export function searchView(query, area, found, started, editorial = false) {
   </section>`;
 }
 
-export function authView(register, next, error = '', values = {}, readOnly = false) {
+export function authView(register, next, error = '', values = {}, readOnly = false, localOnly = false) {
   const title = register ? 'Create an account' : 'Sign In';
   const action = register ? '/register' : '/sign-in';
   const alternate = register ? '/sign-in' : '/register';
   return `<section class="shell narrow standalone auth-area">${eyebrow('Tovenza workspace')}<h1>${title}</h1>
-    <p class="lede">Manage your profile and track enquiries in the local validation workspace.</p>
+    <p class="lede">${localOnly ? 'Sign in with a locally provisioned synthetic account. Public registration is disabled.' : 'Manage your profile and track enquiries in the local validation workspace.'}</p>
     ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
     ${readOnly ? '<p class="editorial-panel">Accounts are unavailable in this read-only preview.</p>' : ''}
     <form action="${action}" method="post" class="stack-form">
@@ -361,7 +361,7 @@ export function authView(register, next, error = '', values = {}, readOnly = fal
       ${register && !readOnly ? '<p class="small">Use a unique test password of at least 12 characters. This workspace does not verify email ownership.</p>' : ''}
       <button type="submit" class="button"${readOnly ? ' disabled' : ''}>${title}</button>
     </form>
-    <p class="small"><a class="underlink" href="${alternate}?next=${encodeURIComponent(next)}">${register ? 'Sign in to an existing account' : 'Create a workspace account'}</a></p>
+    ${localOnly ? '' : `<p class="small"><a class="underlink" href="${alternate}?next=${encodeURIComponent(next)}">${register ? 'Sign in to an existing account' : 'Create a workspace account'}</a></p>`}
   </section>`;
 }
 

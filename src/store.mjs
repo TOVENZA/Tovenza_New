@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { labels, transitions } from './content.mjs';
 
-const version = 2;
+const version = 3;
 const initialSchema = `
   CREATE TABLE users (
     id TEXT PRIMARY KEY, email TEXT NOT NULL COLLATE NOCASE UNIQUE, credential TEXT NOT NULL,
@@ -92,6 +92,18 @@ export function createStore(file = ':memory:') {
         PRAGMA user_version = 2;
       `);
     }
+    if (current < 3) db.exec(`
+      CREATE TABLE demo_records (
+        owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('career','draft','astrology','report','learning')),
+        payload TEXT NOT NULL CHECK(length(payload) <= 256),
+        consented_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(owner_id, kind)
+      ) STRICT;
+      PRAGMA user_version = 3;
+    `);
+
   });
 
   const sql = new Map();
@@ -111,6 +123,13 @@ export function createStore(file = ':memory:') {
 
   return {
     close: () => db.close(),
+    demoRecords: (owner) => all('SELECT kind,payload,consented_at,updated_at FROM demo_records WHERE owner_id=? ORDER BY kind', owner),
+    saveDemo(owner, kind, payload) {
+      run(`INSERT INTO demo_records(owner_id,kind,payload) VALUES(?,?,?)
+        ON CONFLICT(owner_id,kind) DO UPDATE SET payload=excluded.payload, updated_at=CURRENT_TIMESTAMP`,
+      owner, kind, JSON.stringify(payload));
+    },
+    deleteDemos(owner) { run('DELETE FROM demo_records WHERE owner_id=?', owner); },
     byEmail,
     register({ email, credential, name }) {
       return atomic(() => {

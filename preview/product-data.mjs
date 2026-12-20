@@ -23,14 +23,31 @@ export const demoJobs = [
   { employer: 'Microsoft', role: 'Operations analyst (synthetic fixture)', source: 'Microsoft Careers', apply: 'https://careers.microsoft.com/', verifiedAt: null, valid: false }
 ];
 export function verifiedJobs(records, now = Date.now()) {
-  const today = new Date(now).toISOString().slice(0, 10);
+  // Validate already-checked provider records; this does not itself verify that a posting is open.
+  // Daily slots follow the founder's India-local calendar, not UTC.
+  const day = (date) => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(date);
+  const today = day(new Date(now));
+  const seen = new Set();
   return records.filter((job) => {
     const hosts = { Google: ['www.google.com', 'careers.google.com'], Microsoft: ['careers.microsoft.com', 'jobs.careers.microsoft.com'] };
     try {
       const url = new URL(job.apply);
-      return job.valid === true && Boolean(job.role && job.source) && url.protocol === 'https:' &&
-        hosts[job.employer]?.includes(url.hostname) && Number.isFinite(Date.parse(job.verifiedAt)) &&
-        Date.parse(job.verifiedAt) <= now && new Date(job.verifiedAt).toISOString().startsWith(today);
+      const checked = Date.parse(job.verifiedAt);
+      if (!(job.valid === true && Boolean(job.role?.trim() && job.source?.trim()) && url.protocol === 'https:' &&
+        !url.username && !url.password && !url.port && hosts[job.employer]?.includes(url.hostname) &&
+        Number.isFinite(checked) && checked <= now && day(new Date(checked)) === today)) return false;
+      // Remove fragments and known tracking parameters when comparing posting links.
+      url.hash = '';
+      for (const key of [...url.searchParams.keys()]) {
+        if (/^(?:utm_.+|gclid|fbclid|msclkid)$/i.test(key)) url.searchParams.delete(key);
+      }
+      url.searchParams.sort();
+      const identity = url.href;
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
     } catch { return false; }
   }).slice(0, 10);
 }

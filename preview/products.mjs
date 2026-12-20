@@ -1,3 +1,4 @@
+import { saveSampleForm } from './local-data.mjs';
 import { esc, options } from '../src/views.mjs';
 import { analyzeResume, chartProfiles, demoChartIndicators, demoJobs, demoPlacements, profiles, roles, tracks, verifiedJobs } from './product-data.mjs';
 
@@ -19,7 +20,7 @@ const terms = {
   assessment: ['Assessment', 'आकलन', 'Assessment']
 };
 
-export function productView(path, query) {
+export function productView(path, query, signedIn = false) {
   const match = path.match(/^\/(career|astrology|learning)\/(workspace|report|skills\/[a-z-]+)$/);
   if (!match) return null;
   const [, area, view] = match;
@@ -38,6 +39,7 @@ export function productView(path, query) {
     `<input type="hidden" name="${key}" value="${esc(value.slice(0, 60))}">`).join('');
   const url = (target, params = {}) => `${target}?${new URLSearchParams({ lang, ...params })}`;
   const filter = (controls, skip, label = t('apply'), anchor = '') => `<form class="inline-form" method="get" action="${path}${anchor}">${state(skip)}${controls}<button class="button" type="submit">${label}</button></form>`;
+  const save = (kind, data) => signedIn ? saveSampleForm(kind, data) : '<p class="small no-print"><a class="underlink" href="/sign-in">Sign in with a local test account to save this sample</a>.</p>';
   const heading = t(area);
   const body = area === 'career' ? career() : area === 'astrology' ? astrology() : learning();
   if (body === null) return null;
@@ -64,7 +66,7 @@ export function productView(path, query) {
         <p>Target role: ${esc(role.name)}. Missing evidence is a prompt to verify, not a judgment about ability.</p>
         <h4>Transferable evidence</h4>${list(analyzed.transferable.map(([skill, evidence]) => `<strong>${esc(skill)}</strong> · ${esc(evidence)}`))}
         <h4>Priority gaps</h4>${analyzed.gaps.length ? list(analyzed.gaps.map((gap) => `Create a documented practice example for ${esc(gap)}.`)) : '<p>No gaps in the selected sample rubric.</p>'}
-        <h4>Next-role options</h4>${list(analyzed.options.map(esc))}<p>No employment outcome is guaranteed.</p></div>` :
+        <h4>Next-role options</h4>${list(analyzed.options.map(esc))}<p>No employment outcome is guaranteed.</p></div>` + save('career', { profile: profileKey, role: roleKey }) :
         `<p role="status">${profileKey || roleKey ? 'Choose both a valid sample and a target role.' : 'Select a sample and a role to start.'}</p>`);
     const liveJobs = verifiedJobs([]);
     const seeded = query.get('jobs') !== 'verified';
@@ -79,7 +81,7 @@ export function productView(path, query) {
       <button class="button button--outline" type="button" data-action="reset">Clear queue</button><p role="status"></p>
       <p data-draft hidden>One useful interview habit: pair each claimed skill with one verifiable example. What evidence would make your strongest example clearer?</p>
       <noscript><p>Enable JavaScript to use the browser-session approval queue.</p></noscript></div>`;
-    return section('resume', 'Resume gap and next-role analyzer', analyzer) + section('jobs', 'Daily job source slots', jobs) + section('linkedin', 'LinkedIn draft approval queue', social);
+    return section('resume', 'Resume gap and next-role analyzer', analyzer) + section('jobs', 'Daily job source slots', jobs) + section('linkedin', 'LinkedIn draft approval queue', social + (signedIn ? save('draft', { state: 'draft' }) + save('draft', { state: 'review' }).replace('Save to local account', 'Approve saved draft') : ''));
   }
 
   function astrology() {
@@ -116,6 +118,8 @@ export function productView(path, query) {
       <p class="eyebrow">TOVENZA · Decorative report · No legal stamp value</p><h2>Astrology demonstration report</h2>
       <p>Generated ${new Date().toISOString().slice(0, 10)} UTC. Source: built-in synthetic fixture.</p>
       ${summary}${chart}<p>Interpretations are traditional and illustrative. No prediction is asserted.</p>
+      <p class="no-print">${button('Download approved stationery PDF', url('/astrology/report.pdf', { profile: profileKey, chart: division === 9 ? 'd9' : 'd1' }))}</p>
+      ${save('report', { profile: profileKey, chart: division === 9 ? 'd9' : 'd1' })}
       <button type="button" class="button no-print" data-print-report>Print / Save PDF</button>
       <noscript><p class="no-print">Use your browser’s Print menu to save the report as a PDF.</p></noscript>
     </article>`;
@@ -131,7 +135,7 @@ export function productView(path, query) {
         <button type="button" class="button" data-action="save">Save sample profile for this session</button>
         <button type="button" class="button button--outline" data-action="reset">Clear saved sample</button>
         <p role="status"></p><a class="underlink" data-saved-profile hidden>Open saved sample</a>
-      </div>`) + section('chart', 'Demonstration chart', houses + chart + button('Open printable sample report', url('/astrology/report', { profile: profileKey, chart: division === 9 ? 'd9' : 'd1' }))) +
+      </div>` + save('astrology', { profile: profileKey })) + section('chart', 'Demonstration chart', houses + chart + button('Open printable sample report', url('/astrology/report', { profile: profileKey, chart: division === 9 ? 'd9' : 'd1' }))) +
       section('timeline', 'Five-year reflection timeline', `<p>Examples are grouped around the current UTC period. These cards show traditional interpretation layout and reflection examples.</p>` +
         filter(select('Time view', 'period', { half: 'Six-month', quarter: 'Quarterly' }, quarterly ? 'quarter' : 'half'), ['period'], 'Update timeline', '#timeline') + timeline);
   }
@@ -161,7 +165,7 @@ export function productView(path, query) {
       ['track', 'level', 'mode'], 'Show progression', '#learning-content') +
       (selected ? `<div class="editorial-panel" role="status"><h3>${esc(selected.title)}</h3><p>${esc(selected.action)}</p><p>${esc(selected.rubric)}</p>
         ${mode === 'visual' ? `<progress max="3" value="${index}" aria-label="Selected synthetic starting point"></progress>` : ''}
-        <p>Sample stage ${index + 1} of 3. This reflects your selection.</p></div>` :
+        <p>Sample stage ${index + 1} of 3. This reflects your selection.</p></div>` + save('learning', { track: trackKey, level }) :
         `<p role="status">${level ? 'Choose a valid sample stage.' : 'Select a stage to see a suggested next exercise.'}</p>`) +
       list(track.levels.map(({ slug, title }) => `<a class="underlink" href="${esc(url('/learning/skills/' + slug, { track: trackKey, mode }))}">${esc(title)}</a>`)));
   }

@@ -4,6 +4,8 @@ import { auditIndex, auditStates } from './design-audit.mjs';
 import { approvedHorizonsView, canonicalHorizons, horizonRoutes, renderHomeComposition } from './horizons.mjs';
 
 import { productView } from './products.mjs';
+import { localDataRoute } from './local-data.mjs';
+import { sendStationeryReport } from './stationery.mjs';
 
 const editorial = new URL('./editorial/', import.meta.url);
 const dashboard = new URL('./dashboard.html', import.meta.url);
@@ -21,12 +23,20 @@ const pages = new Map([
   ['/favicon.ico', 'assets/tovenza-icon.svg']
 ]);
 
-export async function previewRoute(req, res, path, origin) {
+export async function previewRoute(req, res, path, origin, context = {}) {
   if (req.socket.remoteAddress !== '127.0.0.1' || !origin.startsWith('http://')) {
     res.writeHead(403).end();
     return true;
   }
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
+  const reading = req.method === 'GET' || req.method === 'HEAD';
+  const accountRead = ['/account', '/account/export'].includes(path) && reading;
+  const accountWrite = ['/account/samples', '/account/samples/delete'].includes(path) && req.method === 'POST';
+  const auth = path === '/sign-in' && (reading || req.method === 'POST') || path === '/sign-out' && req.method === 'POST';
+  if (context.localAccounts && auth) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    return false;
+  }
+  if (!reading && !(context.localAccounts && accountWrite)) {
     res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('This preview is read-only.');
     return true;
@@ -35,10 +45,15 @@ export async function previewRoute(req, res, path, origin) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
   function html(title, body, status = 200, extraScript = '') {
-    const content = page({ path, title, body, editorial: true, extraScript });
+    const content = page({ path, title, body, viewer: context.viewer, editorial: true, extraScript });
     res.writeHead(status, { 'Content-Type': mime.html, 'Content-Length': Buffer.byteLength(content) });
     res.end(req.method === 'HEAD' ? undefined : content);
     return true;
+  }
+
+  if (context.localAccounts && (accountRead || accountWrite)) {
+    return localDataRoute(req, res, path, origin, context, html,
+      () => html('Page not found', errorView(404, 'This record is unavailable.'), 404));
   }
 
   if (path === '/engineering') return html('Engineering progress', await readFile(dashboard, 'utf8'));
@@ -72,7 +87,8 @@ export async function previewRoute(req, res, path, origin) {
   </section>`);
   if (path === '/ventures') return html('Horizons', approvedHorizonsView());
   const query = new URL(req.url, origin).searchParams;
-  const product = productView(path, query);
+  if (path === '/astrology/report.pdf') return sendStationeryReport(req, res, query, html, context.limited);
+  const product = productView(path, query, Boolean(context.viewer));
   if (product) return html(product.title, product.body, 200, '/js/product-demo.js');
   const horizon = canonicalHorizons.get(path) || horizonRoutes.get(path);
   if (!horizon && path.startsWith('/ventures/') && !/^\/ventures\/(?:career|astrology)\//.test(path)) {

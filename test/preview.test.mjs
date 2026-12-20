@@ -209,5 +209,19 @@ test('verified job slot adapter accepts current official records and limits the 
     { ...record, verifiedAt: '2026-12-20T13:00:00Z' },
     { ...record, valid: false }
   ], now), []);
-  assert.equal(verifiedJobs(Array.from({ length: 12 }, (_, index) => ({ ...record, role: 'Fixture ' + index })), now).length, 10);
+  assert.equal(verifiedJobs(Array.from({ length: 12 }, (_, index) => ({ ...record, role: 'Fixture ' + index, apply: `https://careers.google.com/jobs/fixture-${index}` })), now).length, 10);
+});
+
+test('daily job slots follow IST midnight, reject unsafe links and deduplicate tracking variants', async () => {
+  const { verifiedJobs } = await import('../preview/product-data.mjs');
+  const now = Date.parse('2026-12-20T19:00:00Z'); // 21 December, 00:30 IST
+  const record = { employer: 'Microsoft', role: 'Fixture role', source: 'Provider fixture', apply: 'https://jobs.careers.microsoft.com/global/en/job/fixture', verifiedAt: '2026-12-20T18:45:00Z', valid: true };
+  assert.deepEqual(verifiedJobs([
+    { ...record, verifiedAt: '2026-12-20T18:29:59Z' },
+    { ...record, apply: 'https://name:password@jobs.careers.microsoft.com/global/en/job/fixture' },
+    { ...record, apply: 'https://jobs.careers.microsoft.com:8443/global/en/job/fixture' },
+    { ...record, source: ' ' },
+    record,
+    { ...record, apply: record.apply + '?utm_source=sample#apply' }
+  ], now), [record]);
 });

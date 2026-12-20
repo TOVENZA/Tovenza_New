@@ -1,17 +1,33 @@
 <section class="shell standalone">
     <h1>Engineering progress</h1>
-    <p>GOAT Vision · Execution Orders 001–004 · Local read-only preview</p>
+    <p>GOAT Vision · Execution Orders 001–005 · Isolated synthetic release candidate</p>
     <h2>Build evidence</h2>
     <dl class="dashboard-state">
       <div><dt>PASS · Source recovery</dt><dd>Both archives were extracted into clean temporary directories. The restored trees matched the source manifests for 16 Desktop files and 15 visual-master files.</dd></div>
       <div><dt>PASS · Application baseline</dt><dd><code>development/goat-master-build</code> starts at <code>98a84dc8ee99d87aab14f70da451b81f925180a6</code>.</dd></div>
-      <div><dt>PASS · Application tests</dt><dd>18 passed, 0 failed, 1 skipped on Node 26.14.0. The optional ephemeris test requires the local engine.</dd></div>
+      <div><dt>PASS · Application tests</dt><dd>20 passed, 0 failed, and 1 optional ephemeris test skipped on both Node 26.14.0 and Node 24.24.0.</dd></div>
       <div><dt>PASS · Browser checks</dt><dd>Desktop WebGL hero, 390 px layout, both dialog keyboard loops and focus restoration, Horizon routing, career filtering, and static hand plus navigation with scripts blocked were verified.</dd></div>
       <div><dt>PASS · Port 8000</dt><dd>Both pages, the effects script and the hand texture still match the original response bytes. Both source directories still match their backup manifests.</dd></div>
       <div><dt>PENDING · Device and rendering matrix</dt><dd>Physical touch, Safari, OS reduced-motion switching, and live WebGL context recovery still need checks.</dd></div>
-      <div><dt>PENDING · Real signup</dt><dd>Signup and account creation are disabled in this preview. Durable storage, server-side validation and abuse controls are required before enabling them.</dd></div>
+      <div><dt>PENDING · Real signup</dt><dd>Public signup is disabled. Locally provisioned synthetic accounts use durable storage. Hosted storage, delivery and release controls remain gated.</dd></div>
       <div><dt>PENDING · Hosting eligibility</dt><dd>Vercel Hobby is limited to personal, non-commercial use. Confirm the existing project plan and eligible zero-additional-cost hosting before preparing a release.</dd></div>
     </dl>
+    <section class="special-section" aria-labelledby="order-005">
+      <h2 id="order-005">Order 005 · Product intelligence and production readiness</h2>
+      <p><strong>GO · Isolated engineering only.</strong> Release remains on HOLD. The isolated candidate runs on port 8001. No real intake, provider writes or deployment.</p>
+      <dl class="dashboard-state">
+        <div><dt>PASS · Career record validation</dt><dd>India-local daily freshness, duplicate tracking links, unsafe URL rejection and ten-slot cap now have regression coverage. No live postings are verified; provider permission and actual listing verification remain required.</dd></div>
+        <div><dt>BLOCKED · LinkedIn</dt><dd>Approved Community Management permissions and relevant metrics are not verified. Keep drafts local, never auto-publish.</dd></div>
+        <div><dt>BLOCKED · Astronomy calculation</dt><dd>Swiss Ephemeris license and reference checks unresolved. MIT-licensed Astronomy Engine is a candidate, not a validated Vedic engine; keep charts and reports explicitly synthetic.</dd></div>
+        <div><dt>PARTIAL · Learning and languages</dt><dd>Functional sample journeys; complete EN/HI content and Hinglish for Learning, with honest unsupported-language states, still required.</dd></div>
+        <div><dt>PASS · Durable local account workflows</dt><dd>Locally provisioned synthetic accounts can save, reopen, export and delete Career, draft, Astrology, report and Learning selections. Automated coverage verified consent, same-origin submissions, owner separation, session expiry, logout, restart persistence and backup restore.</dd></div>
+        <div><dt>PASS · Approved PDF stationery</dt><dd>English and Hindi-heading downloads rendered as three A4 pages. The master checksum, seal and disclaimer were preserved. <a href="/astrology/report.pdf?profile=london&amp;chart=d9">Download sample</a>.</dd></div>
+        <div><dt>BLOCKED · Hosted data and authentication</dt><dd>Local SQLite does not establish hosted persistence. Supabase policies, mail delivery, retention and remote migration still require verification and approval.</dd></div>
+        <div><dt>PASS · Isolated three-Horizon entry</dt><dd>The candidate serves exactly three approved Horizons. Retired routes return 404. The inherited production adapter was left untouched and requires separate release work.</dd></div>
+        <div><dt>BLOCKED · Commercial hosting</dt><dd>Existing Vercel billing plan unverified; Hobby is non-commercial. Cloudflare Workers Free is a candidate only, requiring runtime compatibility and eligibility checks.</dd></div>
+      </dl>
+      <p>Full local audit and acceptance gates: <code>preview/ORDER-005.md</code>. Existing homepage, hand and visual design remain unchanged in this order.</p>
+    </section>
     <section class="special-section" aria-labelledby="order-004">
       <h2 id="order-004">Order 004 · Functional product build</h2>
       <p>PASS · The browser verified each WebGL landing and workspace at 1280 px and 390 px. No horizontal overflow was observed in the tested workspaces.</p>

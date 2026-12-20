@@ -153,7 +153,7 @@ function forwardedOrigin(request, allowedSet, previewPattern) {
 export function app({
   store = createStore(), canonicalOrigin = '', allowedOrigins = [], trustProxy = false,
   analytics = true, index = false, autoDeliver = false, deliverOnWrite = false, ephemeris = null,
-  localPreview = null,
+  localPreview = null, localAccounts = false,
   logger = (event) => process.stderr.write(event + '\n')
 } = {}) {
   const origin = originSetting(canonicalOrigin);
@@ -196,10 +196,8 @@ export function app({
     const url = new URL(req.url, requestOrigin);
     if (url.origin !== requestOrigin) throw new RequestError(400, 'The request address is invalid.');
     const path = url.pathname === '/' ? '/' : url.pathname.replace(/\/$/, '');
-    if (localPreview && await localPreview(req, res, path, requestOrigin)) return;
     const query = url.searchParams;
     const reading = req.method === 'GET' || req.method === 'HEAD';
-    if (reading && await asset(req, res, path)) return;
     const rawSession = sessionToken(req, secure);
     const hash = rawSession ? tokenHash(rawSession) : null;
     const viewer = hash ? store.session(hash) : null;
@@ -232,6 +230,11 @@ export function app({
       res.setHeader('Retry-After', '60');
       throw new RequestError(429, 'Too many requests. Try again in about a minute.');
     }
+
+    if (localPreview && await localPreview(req, res, path, requestOrigin, {
+      localAccounts, viewer, store, limited, formData, field
+    })) return;
+    if (reading && await asset(req, res, path)) return;
 
     if (reading) {
       if (path === '/') {
@@ -292,7 +295,7 @@ export function app({
       }
       if (path === '/sign-in' || path === '/register') {
         if (viewer) return redirect(res, localNext(query.get('next')));
-        return html(path === '/register' ? 'Create an account' : 'Sign In', authView(path === '/register', localNext(query.get('next'))));
+        return html(path === '/register' ? 'Create an account' : 'Sign In', authView(path === '/register', localNext(query.get('next')), '', {}, false, localAccounts));
       }
       if (path === '/account') {
         if (!member()) return;
@@ -379,7 +382,7 @@ export function app({
       const next = localNext(form.get('next'));
       const name = register ? field(form, 'name', { max: 80 }) : '';
       const password = field(form, 'password', { max: 128, trim: false });
-      const authError = (message, status = 400) => html(register ? 'Create an account' : 'Sign In', authView(register, next, message, { email, name }), { status });
+      const authError = (message, status = 400) => html(register ? 'Create an account' : 'Sign In', authView(register, next, message, { email, name }, false, localAccounts), { status });
       if (!emailFormat.test(email) || !password || (register && (!name || password.length < 12))) {
         return authError(register ? 'Enter a name, a valid email, and a password of at least 12 characters.' : 'Enter a valid email and your password.');
       }
