@@ -71,6 +71,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     uRippleStrength: { value: 0.0 },
     uMaxBlurPx: { value: getMaxBlurCss() },
     uThemeMix: { value: 1.0 },
+    uHorizonTint: { value: 0.0 },
     uResolution: { value: new THREE.Vector2(width, height) },
     uPlateSize: { value: computePlateSize(width, height) },
     uDpr: { value: dpr }
@@ -370,6 +371,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       uRippleStrength: uniforms.uRippleStrength,
       uMaxBlurPx: uniforms.uMaxBlurPx,
       uThemeMix: uniforms.uThemeMix,
+      uHorizonTint: uniforms.uHorizonTint,
       uResolution: uniforms.uResolution,
       uDpr: uniforms.uDpr
     },
@@ -399,6 +401,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       uniform float uRippleStrength;
       uniform float uMaxBlurPx;
       uniform float uThemeMix;
+      uniform float uHorizonTint;
       uniform vec2 uResolution;
       uniform float uDpr;
 
@@ -530,6 +533,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         vec3 darkPool = mix(vec3(0.194, 0.190, 0.172), vec3(0.007, 0.007, 0.0065), radial);
         vec3 lightPool = vec3(0.955973, 0.955973, 0.955973);
         vec3 pool = mix(darkPool, lightPool, themeMix);
+        float story = clamp(uHorizonTint, 0.0, 3.0);
+        vec3 tint = mix(vec3(1.0), vec3(.89, .98, .94), smoothstep(0.0, 1.0, story));
+        tint = mix(tint, vec3(.94, .89, .99), smoothstep(1.0, 2.0, story));
+        tint = mix(tint, vec3(.99, .91, .95), smoothstep(2.0, 3.0, story));
+        pool *= mix(vec3(1.0), tint, .18);
 
         // Subtle peripheral glass tension vignette on click-hold (~4% edge density)
         float edgeVig = smoothstep(0.42, 1.02, length(poolCoord));

@@ -276,6 +276,19 @@ ul { list-style: none; }
 .noise-pill-btn:hover {
   color: #0B0B0B;
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.explore-tab, .signup-tab) { transition: transform 180ms var(--ease-glass), translate 240ms var(--ease-glass); }
+  :is(.explore-tab, .signup-tab):is(:hover, :focus-visible) { translate: 0 -2px; }
+  :is(.explore-tab, .signup-tab):is(:hover, :focus-visible)::after {
+    animation: pill-sheen-pass 560ms var(--ease-glass) both;
+  }
+  @keyframes pill-sheen-pass {
+    0% { transform: translateX(-72%); opacity: 0; }
+    38% { opacity: .54; }
+    100% { transform: translateX(72%); opacity: 0; }
+  }
+  :is(.explore-tab, .signup-tab):active { translate: 0 0; }
+}
 .noise-pill-btn:active,
 .noise-pill-btn.is-detent {
   transform: scale(0.95);
@@ -301,7 +314,7 @@ ul { list-style: none; }
 }
 .explore-tab:hover .pill-arrow-down,
 .explore-tab:focus-visible .pill-arrow-down {
-  transform: translateY(2.5px);
+  transform: translateY(3px);
 }
 .pill-dot {
   display: inline-block;
@@ -339,7 +352,7 @@ ul { list-style: none; }
 .signup-tab:hover .pill-arrow-right,
 .signup-tab:focus-visible .pill-arrow-right {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(2px);
 }
 .brand-logo {
   position: fixed;
@@ -729,6 +742,7 @@ ul { list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .cue { display: none; }
+  :is(.explore-tab, .signup-tab):is(:hover, :focus-visible) :is(.pill-arrow-down, .pill-arrow-right) { transform: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .signup-check-circle, .signup-check-path { stroke-dashoffset: 0 !important; }
 }

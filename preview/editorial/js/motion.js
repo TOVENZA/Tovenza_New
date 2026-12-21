@@ -204,29 +204,13 @@ import { modalFocus } from './dialog.js';
   }
 
   function getScrollProgress() {
-    if (sections.length === 0) return { index: 0, floatPos: 0 };
-
     const vh = Math.max(window.innerHeight, 1);
-    const viewCenter = window.scrollY + vh * 0.5;
-    const centers = sectionBounds;
-
-    if (viewCenter <= centers[0].center) {
-      return { index: 0, floatPos: 0 };
-    }
-    const lastIdx = centers.length - 1;
-    if (viewCenter >= centers[lastIdx].center) {
-      return { index: lastIdx, floatPos: lastIdx };
-    }
-
-    for (let i = 0; i < lastIdx; i++) {
-      const c0 = centers[i].center;
-      const c1 = centers[i + 1].center;
-      if (viewCenter >= c0 && viewCenter <= c1) {
-        const span = Math.max(c1 - c0, 1);
-        const t = (viewCenter - c0) / span;
-        const floatPos = i + t;
-        return { index: clamp(Math.round(floatPos), 0, lastIdx), floatPos };
-      }
+    const sy = window.scrollY;
+    for (let i = sectionBounds.length - 1; i > 0; i--) {
+      const start = sectionBounds[i].top - vh * .48;
+      if (sy < start) continue;
+      const floatPos = i - 1 + clamp((sy - start) / (vh * .6), 0, 1);
+      return { index: Math.round(floatPos), floatPos };
     }
     return { index: 0, floatPos: 0 };
   }
@@ -331,6 +315,7 @@ import { modalFocus } from './dialog.js';
 
     const { index, floatPos } = getScrollProgress();
     updateSectionCounter(index);
+    if (uniforms?.uHorizonTint) uniforms.uHorizonTint.value = floatPos;
 
     const pose = sampleSectionPose(floatPos);
     const reduced = reducedMotionQuery.matches;
@@ -554,8 +539,8 @@ import { modalFocus } from './dialog.js';
   }
 
   const PILL_GLINT_RANGE_PX = 96;
-  const PILL_MAGNETIC_RANGE_PX = 28;
-  const PILL_MAX_MAGNETIC_PX = 2.5;
+  const PILL_MAGNETIC_RANGE_PX = 40;
+  const PILL_MAX_MAGNETIC_PX = 6;
 
   const noisePillGroups = Array.from(document.querySelectorAll('.noise-pill-wrap')).map((wrap, idx) => ({
     wrap,
@@ -585,7 +570,7 @@ import { modalFocus } from './dialog.js';
   }));
 
   function measureLayout() {
-    sectionBounds = sections.map((el) => ({ top: el.offsetTop, center: el.offsetTop + Math.min(el.offsetHeight, window.innerHeight) * 0.5 }));
+    sectionBounds = sections.map((el) => ({ top: el.offsetTop }));
     maxScroll = Math.max(0, rootEl.scrollHeight - window.innerHeight);
     for (const group of noisePillGroups) {
       const rect = group.wrap.getBoundingClientRect();
@@ -629,7 +614,7 @@ import { modalFocus } from './dialog.js';
       const glintAlpha = edgeDist <= PILL_GLINT_RANGE_PX ? clamp(1 - edgeDist / PILL_GLINT_RANGE_PX, 0, 1) : 0;
       wrap.style.setProperty('--glint-alpha', glintAlpha.toFixed(3));
 
-      if (!reduced && group.role !== 'modal' && edgeDist <= PILL_MAGNETIC_RANGE_PX) {
+      if (!reduced && finePointer.matches && ['explore', 'signup'].includes(group.role) && edgeDist <= PILL_MAGNETIC_RANGE_PX) {
         const cx = (restLeft + restRight) * 0.5;
         const cy = (restTop + restBottom) * 0.5;
         const vx = pointerClient.x - cx;
@@ -659,10 +644,13 @@ import { modalFocus } from './dialog.js';
   function writePillMagnetic() {
     for (let i = 0; i < noisePillGroups.length; i++) {
       const group = noisePillGroups[i];
-      const mx = Math.abs(group.magX.value) < 0.005 ? 0 : group.magX.value;
-      const my = Math.abs(group.magY.value) < 0.005 ? 0 : group.magY.value;
-      group.wrap.style.setProperty('--mag-x', `${mx.toFixed(2)}px`);
-      group.wrap.style.setProperty('--mag-y', `${my.toFixed(2)}px`);
+      const { value: x } = group.magX;
+      const { value: y } = group.magY;
+      const bound = Math.max(1, Math.hypot(x, y) / (PILL_MAX_MAGNETIC_PX - .01));
+      const mx = Math.abs(x) < .005 ? '0.00' : (x / bound).toFixed(2);
+      const my = Math.abs(y) < .005 ? '0.00' : (y / bound).toFixed(2);
+      if (mx !== group.renderedX) group.wrap.style.setProperty('--mag-x', `${group.renderedX = mx}px`);
+      if (my !== group.renderedY) group.wrap.style.setProperty('--mag-y', `${group.renderedY = my}px`);
     }
   }
 
@@ -674,8 +662,6 @@ import { modalFocus } from './dialog.js';
       group.rgbTimer = 0;
     }
     group.rgbActive = true;
-    wrap.classList.remove('is-rgb-active');
-    void wrap.offsetWidth;
     wrap.classList.add('is-rgb-active');
     group.rgbTimer = window.setTimeout(() => {
       group.rgbActive = false;
@@ -708,8 +694,6 @@ import { modalFocus } from './dialog.js';
           clearTimeout(group.detentTimer);
           group.detentTimer = 0;
         }
-        btn.classList.remove('is-detent');
-        void btn.offsetWidth;
         btn.classList.add('is-detent');
         group.detentTimer = window.setTimeout(() => {
           btn.classList.remove('is-detent');
@@ -853,6 +837,8 @@ import { modalFocus } from './dialog.js';
     cursorVisible = false;
     rootEl.classList.remove('has-press-cursor');
   }
+  finePointer.addEventListener('change', hideCursor);
+  reducedMotionQuery.addEventListener('change', hideCursor);
 
   window.addEventListener(
     'pointermove',
@@ -1127,10 +1113,11 @@ import { modalFocus } from './dialog.js';
       const nextSection = document.querySelector(targetSel);
       if (!nextSection) return;
       e.preventDefault();
+      dismissCue();
       dragVelocity = 0;
       hasDragSettling = false;
-      scrollPressEnergy = 0.90;
-      scrollMomentumY = 0.06;
+      scrollPressEnergy = 0.32;
+      scrollMomentumY = 0.025;
       if (location.hash !== targetSel) history.pushState(null, '', targetSel);
       nextSection.focus({ preventScroll: true });
       nextSection.scrollIntoView({ behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
